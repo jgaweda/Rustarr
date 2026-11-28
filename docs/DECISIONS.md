@@ -183,3 +183,14 @@ it changes. Add new entries at the end; never renumber. If a decision is reverse
   host's platform (add it to the response or filter targets).
 - `ModuleInfo` has no memory or uptime yet (P1.8 wants them).
 - The SSE stream does not signal an expired session; the shell sees an error and backs off.
+
+## L21. The project is free, now and later
+
+- **Decided by the owner (2026-11-28).** The project will never be sold or charged for and is
+  available for free.
+- **Consequences for the build.** No licence keys, paid tiers, feature gating, payment code,
+  account linking or telemetry that exists to enforce a licence. Every feature is available to
+  every user. This was already true of the plan; it is now a stated rule.
+- **What it does not decide.** Free to use is not the same as a software licence. The licence
+  is still GPL-3.0-or-later (`LICENSE`). Whether to change it is a separate owner decision,
+  and it is the thing that governs reuse of other people's code (see L14).
