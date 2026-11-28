@@ -1,0 +1,15 @@
+# cargo-deny configuration (ARCH 19.4). Run with `cargo deny check`.
+[licenses]
+allow = ["MIT", "Apache-2.0", "Apache-2.0 WITH LLVM-exception", "BSD-2-Clause", "BSD-3-Clause",
+  "ISC", "Unicode-3.0", "Zlib", "CC0-1.0", "MPL-2.0", "GPL-3.0-or-later", "GPL-3.0-only", "CDLA-Permissive-2.0"]
+
+[bans]
+multiple-versions = "warn"
+# No module may embed another language runtime (decision D14).
+deny = [
+  { name = "pyo3" }, { name = "rquickjs" }, { name = "mlua" }, { name = "deno_core" },
+  { name = "v8" }, { name = "rlua" }, { name = "wasmtime" }, { name = "wasmer" },
+]
+
+[advisories]
+version = 2

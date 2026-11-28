@@ -1,0 +1,5 @@
+[toolchain]
+channel = "stable"
+components = ["rustfmt", "clippy"]
+# Release module packs target x86_64-unknown-linux-musl (ARCH 3.5). Add it with
+# `rustup target add x86_64-unknown-linux-musl` on a Linux build machine.
