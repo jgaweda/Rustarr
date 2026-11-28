@@ -52,7 +52,12 @@ impl Config {
             });
         Ok(Self {
             bind,
-            data_dir: PathBuf::from(s("PF_DATA_DIR", "/config")),
+            data_dir: {
+                // Absolute on purpose: module binaries are started with a different working
+                // directory, and a relative program path would then fail to resolve (ENOENT).
+                let p = PathBuf::from(s("PF_DATA_DIR", "/config"));
+                std::path::absolute(&p).unwrap_or(p)
+            },
             log: s("PF_LOG", "info"),
             log_json: s("PF_LOG_FORMAT", "text") == "json",
             secret_key: get("PF_SECRET_KEY").filter(|v| !v.is_empty()),

@@ -67,7 +67,7 @@
 		void load();
 		// A module was enabled or disabled: its widgets appear or disappear. Not while editing,
 		// so the draft is not thrown away.
-		const off: unknown = host.events.on('shell.manifest', () => {
+		const off: unknown = host().events.on('shell.manifest', () => {
 			if (!editing) void load();
 		});
 		return () => {

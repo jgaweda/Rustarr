@@ -42,7 +42,7 @@
 		(async () => {
 			try {
 				const props = untrack(() => ({ size, config }));
-				const h: Handle = await host.widgets.mount(id, el, props);
+				const h: Handle = await host().widgets.mount(id, el, props);
 				if (cancelled) {
 					h.destroy();
 					return;

@@ -51,7 +51,7 @@ function manifest(nav: ShellNavEntry[], modules: ModuleInfo[] = []): ShellManife
 			{ id: 'media', label: 'Media', icon: 'clapperboard', order: 30, accent: 'coral' },
 			{ id: 'tools', label: 'Tools', icon: 'wrench', order: 40, accent: 'violet' }
 		],
-		nav,
+		nav: nav.map((n) => ({ ...n, module: n.module ?? "" })),
 		modules,
 		widgets: [],
 		connection_kinds: [],

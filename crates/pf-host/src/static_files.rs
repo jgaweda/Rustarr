@@ -77,9 +77,62 @@ pub async fn spa(State(app): State<AppState>, uri: Uri) -> Response {
             return r;
         }
     }
-    file_response(&root.join("index.html"), "no-cache")
-        .await
-        .unwrap_or_else(|| (StatusCode::NOT_FOUND, "shell index.html missing").into_response())
+    index_response(&root).await
+}
+
+/// `index.html` with a policy that also allows its own inline boot script, by hash. The page
+/// is built once and the hashes are derived from the file actually served, so a rebuild needs
+/// no host change (this closes DECISIONS L20).
+async fn index_response(root: &Path) -> Response {
+    let Some(mut resp) = file_response(&root.join("index.html"), "no-cache").await else {
+        return (StatusCode::NOT_FOUND, "shell index.html missing").into_response();
+    };
+    if let Ok(html) = tokio::fs::read_to_string(root.join("index.html")).await {
+        let hashes = inline_script_hashes(&html);
+        if !hashes.is_empty() {
+            let scripts = hashes
+                .iter()
+                .map(|h| format!("'sha256-{h}'"))
+                .collect::<Vec<_>>()
+                .join(" ");
+            let csp = crate::auth::BASE_CSP.replacen(
+                "default-src 'self';",
+                &format!("default-src 'self'; script-src 'self' {scripts};"),
+                1,
+            );
+            if let Ok(v) = HeaderValue::from_str(&csp) {
+                resp.headers_mut()
+                    .insert(header::CONTENT_SECURITY_POLICY, v);
+            }
+        }
+    }
+    resp
+}
+
+/// Base64 SHA-256 of the body of every inline `<script>` (one without a `src` attribute).
+pub fn inline_script_hashes(html: &str) -> Vec<String> {
+    use base64::{Engine, engine::general_purpose::STANDARD};
+    use sha2::{Digest, Sha256};
+    let mut out = Vec::new();
+    let lower = html.to_ascii_lowercase();
+    let mut at = 0;
+    while let Some(i) = lower[at..].find("<script") {
+        let open = at + i;
+        let Some(gt) = lower[open..].find('>') else {
+            break;
+        };
+        let tag = &lower[open..open + gt];
+        let body_start = open + gt + 1;
+        let Some(end) = lower[body_start..].find("</script") else {
+            break;
+        };
+        if !tag.contains(" src=") && !tag.contains("\tsrc=") && !tag.contains("\nsrc=") {
+            let body = &html[body_start..body_start + end];
+            out.push(STANDARD.encode(Sha256::digest(body.as_bytes())));
+        }
+        at = body_start + end;
+    }
+    out
 }
 
 const PLACEHOLDER: &str = r#"<!doctype html>
@@ -95,6 +148,15 @@ const PLACEHOLDER: &str = r#"<!doctype html>
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn inline_scripts_are_hashed_and_external_ones_are_not() {
+        let html = "<script src=\"/a.js\"></script><script>x=1</script><SCRIPT type=\"module\">y=2</SCRIPT>";
+        let hs = inline_script_hashes(html);
+        assert_eq!(hs.len(), 2);
+        assert_eq!(hs[0], "HyBrEcI+KMwlDe1/wAmNOCOoRnpUNA8axOU1y4VEST8=");
+        assert_ne!(hs[0], hs[1]);
+    }
 
     #[test]
     fn traversal_is_rejected() {
