@@ -1,0 +1,4 @@
+# Ed25519 public key (base64, 32 bytes) that signs the module catalog, compiled into the host.
+# Empty means no key: every catalog is refused unless PF_ALLOW_UNSIGNED=1 (fail closed).
+# Generate a pair with `cargo xtask keygen --out <path outside the repo>` and put the public
+# key on the next line. The secret goes into the CI secret PF_SIGNING_KEY only.
