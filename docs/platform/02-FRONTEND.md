@@ -501,6 +501,69 @@ Playwright screenshots.
 | Shell       | `SpaceRail`, `SectionTabs`, `ViewTabs`, `TopBar`, `NotificationBell`, `UserMenu`, `MobileTabBar`, `RouteSkeleton`, `NavigationProgress`                                |
 | Connections | `ConnectionList`, `ConnectionForm` (generic, from `ConnectionKind`), `TestButton` (Beacon on success)                                                                  |
 
+### 7.1 Interactive components: ARIA patterns and vendored primitives
+
+Decided with the owner: keep the own component library, and build the interactive components
+to the W3C ARIA Authoring Practices (APG) patterns, vendoring a maintained headless
+primitives library where one exists instead of depending on it at run time.
+
+**Scope.** Dialog, alert dialog, sheet, menu, popover, tooltip, tabs, select, combobox,
+command palette, toggle and segmented control, slider, checkbox, switch, toast region,
+disclosure. The shell navigation (links, not ARIA tabs, see section 4.2) is not in this list.
+
+**Rules.**
+
+1. Each component has a **keyboard and semantics contract** written first as a table in its
+   test file, copied from the matching APG pattern: roles, states and properties, which
+   element takes focus on open, key by key behaviour, what closes it, where focus returns.
+   Tests assert the table through Testing Library queries by role and name, and with the
+   keyboard (no mouse). A component without its table is not done.
+2. Focus: a modal traps focus and restores it to the opener; outside content is inert while a
+   modal is open; Escape closes the topmost layer only; a layer stack is shared through the
+   host object so layers from different module bundles stack correctly (section 2.2).
+3. Positioning (menus, popovers, tooltips) uses one shared positioning helper, flips and
+   shifts at viewport edges, and works inside scrolling containers and at 200% zoom.
+4. Reduced motion collapses every open and close animation (section 6.1). Tooltips and
+   popovers never animate position, only opacity.
+5. Touch: hit targets of 44px, no hover-only behaviour; a tooltip's content is also reachable
+   by focus and, for essential information, is not tooltip-only.
+6. Every one of them is exercised by the accessibility run in P6.1 (axe on every page and on
+   the gallery's open states) with zero serious violations.
+
+**Vendored primitives.** Candidates, checked on the package registry on 2026-11-28 (licence
+and last release; not code-reviewed):
+
+| Candidate                         | Licence | Last release      | Shape                                                         | Notes                                                                                                                           |
+| --------------------------------- | ------- | ----------------- | ------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
+| `bits-ui`                         | MIT     | 2026-11-21 (2.22) | Svelte 5 components, headless                                 | Small dependency set (`runed`, `svelte-toolbelt`, `tabbable`, floating-ui). Largest package, but each component is tree-shaken. |
+| `@zag-js/*` with `@zag-js/svelte` | MIT     | 2026-11-22 (1.49) | Framework-agnostic state machines plus a small Svelte adapter | Per-component packages (about 50 to 155 KB unpacked each). More wiring to write, very explicit about APG behaviour.             |
+| `@floating-ui/dom`                | MIT     | 2026-07-11        | Positioning only                                              | Used by both of the above; usable alone for rule 3.                                                                             |
+| `@melt-ui/svelte`                 | MIT     | 2025-03-28        | Older builder API                                             | Not recommended: last release is eight months old and it predates the Svelte 5 line.                                            |
+
+**The decision is a time-boxed spike inside P1.4** (one day): build dialog, menu and select
+from each of the first two candidates, vendored, and compare against the budgets (a route
+chunk of at most 70 KB gzip, section 9, with the module's own Svelte runtime included), the
+quality of keyboard behaviour against the contract tables, and how much of the source needs
+patching to follow our tokens and motion rules. Default if the spike is inconclusive:
+`bits-ui`, because it needs the least wiring. Record the outcome in `docs/STATUS.md`.
+
+**How vendoring works.**
+
+- Copy only the source of the components used into `web/packages/ui/vendor/<name>/`, together
+  with the upstream licence file. Add the package name, version, upstream commit and licence
+  to `THIRD-PARTY-NOTICES.md`, which the build copies into every pack and the About page
+  shows. MIT requires the copyright and licence notice to stay with the copied code.
+- Vendored code is not edited in place beyond what is needed. Our wrappers in
+  `web/packages/ui/src/` apply tokens, motion and the host-object layer stack. Local patches
+  are listed in `vendor/<name>/PATCHES.md` so an update can be re-applied.
+- No import of the package name exists anywhere: `cargo xtask boundaries` (web check) fails on
+  a bare import of a vendored package, so nothing can start depending on it at run time.
+- Updates are deliberate: a quarterly review compares the upstream changelog with the
+  patches, and a security advisory triggers one immediately.
+- The vendored source is subject to the same lint, type check and tests as our own code. The
+  brand check (ARCH section 21) also scans it; third-party names that appear only in licence
+  files and `THIRD-PARTY-NOTICES.md` are allow-listed, nowhere else.
+
 Every data view handles five states explicitly: loading (skeleton shaped like the content),
 empty (what it is and how to set it up), error (message and retry), stale (banner with the
 age, data still shown), and ready.

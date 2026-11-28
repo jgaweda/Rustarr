@@ -312,6 +312,10 @@ This task proves the front-end half of decision D3 before anything is built on i
 - Tests: one Testing Library test per component covering keyboard use and states; Playwright
   screenshot of each gallery section in dark and light.
 - Accept: `pnpm -C web/packages/ui test` and the gallery screenshots committed.
+- Primitives spike (02-FRONTEND 7.1): dialog, menu and select built from the two candidate
+  libraries, vendored, compared on bundle size, keyboard behaviour against the contract
+  tables and patching effort. Pick one, vendor it with its licence, create
+  `THIRD-PARTY-NOTICES.md`, and record the result in `docs/STATUS.md`.
 
 ### P1.5 `@platform/ui`, part 2
 
@@ -322,6 +326,11 @@ This task proves the front-end half of decision D3 before anything is built on i
   focus; dialog focus trap and escape; sheet on phone and desktop; secret field never shows a
   stored value; connection form posts test-before-save.
 - Accept: `pnpm -C web/packages/ui test`.
+- Every interactive component in 02-FRONTEND 7.1 has its keyboard and semantics contract
+  table in its test file, derived from the matching APG pattern, and the tests drive it by
+  keyboard only. The shared layer stack works across a shell layer and a module bundle's
+  layer (test with the demo module). The web boundary check rejects a bare import of a
+  vendored package.
 
 ### P1.6 Shell and navigation
 
@@ -810,7 +819,7 @@ need to wait for Phase 6.
 - [ ] No secret in logs, responses or fixtures.
 - [ ] Every failure site has its own error code; `cargo xtask errors check` passes; each code has a test that produces it.
 - [ ] Declares the capabilities it provides and consumes; works with zero, one and many providers.
-- [ ] Pages handle loading, empty, error, stale and ready. Widgets render at every declared size.
+- [ ] Pages handle loading, empty, error, stale and ready. Interactive components follow 02-FRONTEND 7.1. Widgets render at every declared size.
 - [ ] Works with `prefers-reduced-motion`, keyboard only, at phone width, in both themes.
 - [ ] Idle cost: no polling faster than the idle interval when no client is connected.
 - [ ] Generated types are current (`just check-gen`).
