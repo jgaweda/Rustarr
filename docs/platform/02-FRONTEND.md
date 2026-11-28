@@ -102,8 +102,24 @@ Build rules for a module package (shared `vite.module.ts` preset in `@platform/w
   bytes per module and removes any version coupling: a module built last year keeps working.
 - The only shared surfaces are (a) the CSS custom properties in section 5 and (b) the host
   object below. Both are versioned as `web_api`.
-- Tailwind in a module package emits utilities only (no preflight, no theme variables: those
-  come from the shell). Class names are not prefixed; they are the same utilities.
+- Tailwind in a module package emits utilities only: no preflight and no theme variable
+  definitions. Those come from the shell. **Verified recipe** (Tailwind 4.3.5, tested in a
+  scratch build): a module's CSS entry is
+
+  ```css
+  @import 'tailwindcss/theme.css' layer(theme) reference;
+  @import 'tailwindcss/utilities.css' layer(utilities);
+  @import '../../web/packages/ui/tokens.css' reference; /* same @theme static file as the shell */
+  @source './src';
+  ```
+
+  The `reference` imports let Tailwind know which class names exist without emitting the
+  variables. The output contains only the classes the module uses (about 0.9 KB for a small
+  page), each reading `var(--token, fallback)`, so colours and spacing follow the shell's theme
+  and space accent at run time. Class names are not prefixed. The shell imports the full `tailwindcss` plus the same
+  `tokens.css` and defines the variables once. Task P1.1 repeats this check in CI: a module
+  build must contain no `--color-` or `--spacing` definitions, and a test page must render
+  correctly in both themes with only the shell's variables.
 
 ### 2.2 The host object
 
@@ -370,8 +386,13 @@ Rules:
   tile, and `--text-metric-s: 1.25rem / 1.5rem`.
 - Spacing: 4px base. Page gutter 24px desktop, 16px phone. Card padding 16px. Grid gap 16px
   desktop, 12px phone.
-- Radius: `--radius-s: 6px` (chips, inputs), `--radius-m: 10px` (buttons, rows),
-  `--radius-l: 14px` (cards), `--radius-xl: 20px` (sheets, dialogs).
+- Radius: `--radius-sm: 6px` (chips, inputs), `--radius-md: 10px` (buttons, rows),
+  `--radius-lg: 14px` (cards), `--radius-xl: 20px` (sheets, dialogs). Do not name a token
+  `--radius-s` or `--radius-l`: Tailwind reads those as the start-side and left-side corner
+  utilities (`rounded-s`, `rounded-l`) and the class then rounds one side only. This was
+  found by test (see section 2.1, Tailwind recipe). The same check applies to every token name
+  in `tokens.css`: before adding one, make sure the class it generates does not already mean
+  something in Tailwind.
 - Hit targets at least 40px on pointer devices and 44px on touch.
 - Density: tables use 40px rows by default and 32px in "compact" (a user preference).
 

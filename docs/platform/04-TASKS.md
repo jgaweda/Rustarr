@@ -270,6 +270,11 @@ This task proves the front-end half of decision D3 before anything is built on i
   `definePage`, `defineWidget`, the Vite module preset and the dev harness. A minimal host
   object, `module-loader.ts` and `ModuleHost` (FE 2.2 and 2.3).
 - `modules/demo/web`: one page and one widget, built by `cargo xtask pack` into the pack.
+- Tailwind check (02-FRONTEND 2.1): the demo module's CSS is built with the verified
+  reference recipe. Tests: its output defines no theme variables and reads `var(--token)`;
+  a collision test lists every token name in `tokens.css` and fails if the class it generates
+  already exists in Tailwind's default utilities with a different meaning (the `rounded-l`
+  case).
 - Tests: Playwright against `pf-dev --module demo`: the demo page renders through
   `ModuleHost`; network log shows `/m/demo/<version>/entry.js` is requested only after the
   module is enabled; after disabling, the URL shows "Module is not installed" and the asset
