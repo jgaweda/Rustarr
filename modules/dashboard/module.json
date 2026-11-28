@@ -1,0 +1,15 @@
+{
+	"id": "dashboard",
+	"name": "Dashboard",
+	"version": "0.1.0",
+	"description": "The Home page: a grid of widgets from every enabled module.",
+	"kind": "service",
+	"host_api": "^1.0",
+	"web_api": "^1.0",
+	"depends_on": [],
+	"space_hints": ["home"],
+	"icon": "layout-dashboard",
+	"permissions": [],
+	"provides": [],
+	"consumes": []
+}
