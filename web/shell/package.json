@@ -12,14 +12,14 @@
 		"test": "vitest run"
 	},
 	"dependencies": {
-		"@lucide/svelte": "^0.500.0",
+		"@lucide/svelte": "^1.83.0",
 		"@platform/ui": "workspace:*",
 		"@platform/web-sdk": "workspace:*"
 	},
 	"devDependencies": {
-		"@sveltejs/adapter-static": "^3.0.0",
+		"@sveltejs/adapter-static": "^4.0.0",
 		"@sveltejs/kit": "^3.0.0",
-		"@sveltejs/vite-plugin-svelte": "^6.0.0",
+		"@sveltejs/vite-plugin-svelte": "^7.0.0",
 		"@tailwindcss/vite": "^4.0.0",
 		"@types/node": "^24.0.0",
 		"svelte": "^5.0.0",

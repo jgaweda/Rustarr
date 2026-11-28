@@ -81,7 +81,8 @@ export function createHost(): PlatformHost {
 				if (!path.startsWith('/') || path.startsWith('//')) {
 					throw pfError(CODES.NAV_EXTERNAL, `nav.go only takes app paths, not "${path}".`);
 				}
-				await goto(path, { replaceState: opts.replace, keepFocus: opts.keepFocus, noScroll: opts.noScroll });
+				// SvelteKit 3 folds keepFocus and noScroll into one option: `reset: false` leaves both alone.
+				await goto(path, { replace: opts.replace, reset: opts.keepFocus || opts.noScroll ? false : undefined });
 			},
 			get current() {
 				const u = page.url;

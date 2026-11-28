@@ -289,16 +289,19 @@ pub fn csrf_ok(h: &HeaderMap) -> HostResult<()> {
     Ok(())
 }
 
+/// The policy every response carries unless a handler set its own (the shell page adds the
+/// hashes of its inline boot script, see `static_files`).
+pub const BASE_CSP: &str =
+    "default-src 'self'; img-src 'self' data: blob: https:; style-src 'self' 'unsafe-inline'";
+
 fn with_security_headers(mut resp: Response) -> Response {
     let h = resp.headers_mut();
-    let set = |h: &mut HeaderMap, k: &'static str, v: &'static str| {
-        h.entry(k).or_insert(HeaderValue::from_static(v));
+    let set = |h: &mut HeaderMap, k: &'static str, v: &str| {
+        if let Ok(v) = HeaderValue::from_str(v) {
+            h.entry(k).or_insert(v);
+        }
     };
-    set(
-        h,
-        "content-security-policy",
-        "default-src 'self'; img-src 'self' data: blob: https:; style-src 'self' 'unsafe-inline'",
-    );
+    set(h, "content-security-policy", BASE_CSP);
     set(h, "x-content-type-options", "nosniff");
     set(h, "referrer-policy", "same-origin");
     set(h, "x-frame-options", "DENY");

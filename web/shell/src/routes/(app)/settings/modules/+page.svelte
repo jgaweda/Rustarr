@@ -30,7 +30,7 @@
 	let catalogLoading = $state(false);
 
 	const available = $derived(
-		(catalog?.modules ?? []).filter((e) => !installed.some((m) => m.id === e.id))
+		((catalog as CatalogIndex | null)?.modules ?? []).filter((e: CatalogIndex['modules'][number]) => !installed.some((m) => m.id === e.id))
 	);
 
 	/** Progress from `shell.modules`, by module id, while an enable or disable runs. */
