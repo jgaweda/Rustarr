@@ -1,0 +1,18 @@
+{
+	"id": "demo",
+	"name": "Demo",
+	"version": "0.1.0",
+	"description": "Example and test module generated from the module template. Excluded from release catalogs.",
+	"kind": "service",
+	"host_api": "^1.0",
+	"web_api": "^1.0",
+	"depends_on": [],
+	"space_hints": [
+		"tools"
+	],
+	"icon": "box",
+	"permissions": [],
+	"provides": [],
+	"consumes": [],
+	"internal": true
+}

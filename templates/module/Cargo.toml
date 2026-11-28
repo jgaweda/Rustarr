@@ -1,0 +1,30 @@
+[package]
+name = "pf-mod-{{id}}"
+description = "{{description}}"
+version = "0.1.0"
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+# A module is a library (its Module impl, so tests can drive it) plus a thin binary.
+[lib]
+name = "pf_mod_{{snake}}"
+path = "src/lib.rs"
+
+[[bin]]
+name = "pf-mod-{{id}}"
+path = "src/main.rs"
+
+[dependencies]
+# Rule (ARCH 2): pf-sdk, pf-http and pure helper crates only. Never pf-host, never another module.
+pf-sdk.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+ts-rs.workspace = true
+
+[dev-dependencies]
+pf-testkit.workspace = true
+tokio.workspace = true
+
+[lints]
+workspace = true

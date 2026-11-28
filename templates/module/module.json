@@ -1,0 +1,15 @@
+{
+	"id": "{{id}}",
+	"name": "{{name}}",
+	"version": "0.1.0",
+	"description": "{{description}}",
+	"kind": "service",
+	"host_api": "^1.0",
+	"web_api": "^1.0",
+	"depends_on": [],
+	"space_hints": ["tools"],
+	"icon": "box",
+	"permissions": [],
+	"provides": [],
+	"consumes": []
+}
