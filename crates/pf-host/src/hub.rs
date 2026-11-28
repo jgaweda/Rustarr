@@ -144,9 +144,10 @@ pub struct EventsQuery {
     topics: String,
 }
 
+/// Unnamed events (`message`): a browser `EventSource` cannot listen to wildcard event
+/// names, and the topic is inside the data anyway. Only `resync` is a named event.
 fn sse_event(e: &BusEvent) -> Event {
     Event::default()
-        .event(e.topic.clone())
         .id(e.rev.to_string())
         .data(serde_json::to_string(e).unwrap_or_default())
 }

@@ -7,7 +7,7 @@ use axum::{
     response::{IntoResponse, Response},
 };
 use pf_core::wire::{
-    self, AppInfo, CatalogIndex, ModuleInfo, ModuleSettings, NavEntry, Role, ShellFlags,
+    self, AppInfo, CatalogIndex, ModuleInfo, ModuleSettings, NavInfo, Role, ShellFlags,
     ShellManifest, Space, UserInfo, WidgetInfo, default_spaces,
 };
 use serde::Deserialize;
@@ -41,34 +41,39 @@ pub fn assemble(slots: &[Slot], user: Option<&AuthUser>, flags: ShellFlags) -> S
     };
     let role = user.role;
     let serving: Vec<&Slot> = slots.iter().filter(|s| s.is_serving()).collect();
-    let mut nav: Vec<NavEntry> = serving
+    let mut nav: Vec<NavInfo> = serving
         .iter()
-        .filter_map(|s| s.runtime.as_ref())
-        .flat_map(|rt| rt.nav.iter().cloned())
-        .filter(|n| role.allows(n.min_role))
+        .filter_map(|s| s.runtime.as_ref().map(|rt| (s.manifest.id.clone(), rt)))
+        .flat_map(|(module, rt)| {
+            rt.nav.iter().cloned().map(move |entry| NavInfo {
+                module: module.clone(),
+                entry,
+            })
+        })
+        .filter(|n| role.allows(n.entry.min_role))
         .collect();
 
     let mut spaces = default_spaces();
     for n in &nav {
-        if !spaces.iter().any(|s| s.id == n.space) {
+        if !spaces.iter().any(|s| s.id == n.entry.space) {
             // A module may open a new space: its icon, order 90, the neutral accent.
             spaces.push(Space {
-                id: n.space.clone(),
-                label: title_case(&n.space),
-                icon: n.icon.clone(),
+                id: n.entry.space.clone(),
+                label: title_case(&n.entry.space),
+                icon: n.entry.icon.clone(),
                 order: 90,
                 accent: "neutral".into(),
             });
         }
     }
-    spaces.retain(|s| nav.iter().any(|n| n.space == s.id));
+    spaces.retain(|s| nav.iter().any(|n| n.entry.space == s.id));
     spaces.sort_by(|a, b| a.order.cmp(&b.order).then_with(|| a.id.cmp(&b.id)));
     let space_order = |id: &str| spaces.iter().position(|s| s.id == id).unwrap_or(usize::MAX);
     nav.sort_by(|a, b| {
-        space_order(&a.space)
-            .cmp(&space_order(&b.space))
-            .then(a.order.cmp(&b.order))
-            .then_with(|| a.section.cmp(&b.section))
+        space_order(&a.entry.space)
+            .cmp(&space_order(&b.entry.space))
+            .then(a.entry.order.cmp(&b.entry.order))
+            .then_with(|| a.entry.section.cmp(&b.entry.section))
     });
 
     let widgets: Vec<WidgetInfo> = serving
@@ -319,7 +324,8 @@ pub async fn audit_log(
 mod tests {
     use super::*;
     use pf_core::wire::{
-        ModuleState, PackKind, RouteSpec, RuntimeManifest, StaticManifest, WidgetSize, WidgetSpec,
+        ModuleState, NavEntry, PackKind, RouteSpec, RuntimeManifest, StaticManifest, WidgetSize,
+        WidgetSpec,
     };
 
     fn nav(space: &str, section: &str, order: i32, min_role: Role) -> NavEntry {
@@ -437,7 +443,10 @@ mod tests {
         ];
         let v = assemble(&slots, Some(&user(Role::Viewer)), flags());
         assert_eq!(
-            v.nav.iter().map(|n| n.section.as_str()).collect::<Vec<_>>(),
+            v.nav
+                .iter()
+                .map(|n| n.entry.section.as_str())
+                .collect::<Vec<_>>(),
             vec!["b", "a"]
         );
         assert_eq!(

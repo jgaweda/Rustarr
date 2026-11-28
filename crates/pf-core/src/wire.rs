@@ -604,6 +604,14 @@ pub struct ModuleInfo {
     pub last_error: Option<String>,
 }
 
+/// A nav entry as the shell sees it: the entry plus the module that renders it.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
+pub struct NavInfo {
+    pub module: String,
+    #[serde(flatten)]
+    pub entry: NavEntry,
+}
+
 /// A widget as the shell sees it: the spec plus the module that serves it.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
 pub struct WidgetInfo {
@@ -627,7 +635,7 @@ pub struct ShellManifest {
     pub app: AppInfo,
     pub user: Option<UserInfo>,
     pub spaces: Vec<Space>,
-    pub nav: Vec<NavEntry>,
+    pub nav: Vec<NavInfo>,
     pub modules: Vec<ModuleInfo>,
     pub widgets: Vec<WidgetInfo>,
     pub connection_kinds: Vec<ConnectionKind>,
