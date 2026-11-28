@@ -127,6 +127,8 @@ Playwright, service worker, gallery.
 
 ## Next tasks, in order
 
+0. New owner requirements (L22, 2026-11-28) change the navigation and the media modules: sidebar and module menu (P1.6), module-scoped Settings views, the starr modules (Phase 4) and the games module (Phase 3G). Do the `pf-core` type changes and the sidebar before building more pages on the old rail and tabs.
+
 1. P0.15 CI first: Rust checks, web check, test and build, and one browser scenario (enable demo and dashboard, load the shell, disable). Embed the shell in the release binary (P1.1).
 2. Small fixes listed under "Still open" above (font, `/_pf/` rename, `#lib` imports).
 3. Finish P0.7 (crash-restart test, update and rollback, permission env test) and P0.9 tests.

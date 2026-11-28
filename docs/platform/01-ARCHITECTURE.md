@@ -78,7 +78,6 @@ Dependency rules, enforced by `cargo xtask boundaries` (reads `cargo metadata`):
 > depends on both and re-exports them. `pf-host` depends on `pf-core`, `pf-ipc`, `pf-pack`
 > and `pf-http`, never on `pf-sdk`.
 
-
 | Crate                                              | May depend on                                                             |
 | -------------------------------------------------- | ------------------------------------------------------------------------- |
 | `pf-sdk`                                           | external crates only                                                      |
@@ -158,7 +157,7 @@ Its `Registry` (in-process toggling) is **not** used; `reference/host_proto/` re
 ### 3.2 What `pf_sdk::run` does
 
 > **As built** (L8, L9): modules implement `fn manifest_json(&self) -> &'static str {
-> pf_sdk::module_json!() }` instead of `manifest()`, `start` returns `Result<(), PfError>`,
+pf_sdk::module_json!() }` instead of `manifest()`, `start` returns `Result<(), PfError>`,
 > and `main` is `fn main() -> ExitCode { pf_sdk::run(M::default()) }`. A module crate is a lib
 > plus a bin. Every host-to-module request also carries `X-PF-Control` (L3).
 
@@ -311,7 +310,11 @@ pub struct NavEntry {
     pub badge_topic: Option<String>,   // topic whose payload has { count, tone }
     pub min_role: Role,        // Viewer or Admin
 }
-pub struct NavView { pub id: String, pub label: String, pub path: String }
+pub struct NavView {
+    pub id: String, pub label: String, pub path: String,
+    pub standard: Option<StandardView>,   // Library | Activity | Wanted | Settings (FE 4.4)
+}
+pub enum StandardView { Library, Activity, Wanted, Settings }
 pub struct RouteSpec { pub pattern: String /* "/server/docker/:name" */, pub page: String /* key in the web entry */ }
 
 pub struct WidgetSpec {
@@ -323,8 +326,10 @@ pub struct WidgetSpec {
     pub link: Option<String>,
 }
 
-pub struct SettingSpec {               // rendered by the generic settings form
+pub struct SettingSpec {               // rendered by the shell's module Settings view (FE 4.5)
     pub key: String, pub label: String, pub help: String,
+    pub section: String,               // heading it appears under
+    pub scope: SettingScope,           // Module (shared, admin only by default) | User (per user)
     pub kind: SettingKind,             // Bool | Int{min,max} | Text | Select{options} | Duration | Path
     pub default: serde_json::Value,
     pub admin_only: bool,
@@ -1027,7 +1032,7 @@ independent at compile time (section 2) and compose at runtime through named cap
 
 ```json
 {
-	"id": "arr-calendar",
+	"id": "agenda",
 	"kind": "view",
 	"version": "0.1.0",
 	"consumes": [{ "capability": "media.calendar", "version": "^1", "optional": false }],
@@ -1045,22 +1050,23 @@ A capability is a named, versioned HTTP contract that a service module serves un
 Several modules may provide the same capability. Consumers ask for the capability, never for
 a module id.
 
-| Capability        | Contract (summary)                                                      | Providers now and later                                                                    |
-| ----------------- | ----------------------------------------------------------------------- | ------------------------------------------------------------------------------------------ |
-| `host.stats`      | CPU, memory, load, temperatures snapshot                                | `system`                                                                                   |
-| `containers`      | list, stats, actions                                                    | `docker`                                                                                   |
-| `download.client` | snapshot, completed since, actions (the `DownloadClient` trait as HTTP) | `dl-sabnzbd`, `dl-nzbget`, `dl-qbittorrent`, `dl-transmission`, `dl-deluge`                |
-| `media.playback`  | live sessions with file paths, session events                           | `plex-core`; later `jellyfin-core`                                                         |
-| `media.queue`     | queue entries, remove                                                   | `arr-core`; later native `grabber`                                                         |
-| `media.calendar`  | calendar entries in a range                                             | `arr-core`; later native libraries                                                         |
-| `media.wanted`    | missing and cutoff-unmet entries, search action                         | `arr-core`; later native libraries                                                         |
-| `media.history`   | grab, import, failure events                                            | `arr-core`; later native                                                                   |
-| `media.library`   | library statistics, item lookup, rescan a path                          | `arr-core`; later native libraries                                                         |
-| `media.catalog`   | search external metadata and add an item                                | `arr-core`; later native                                                                   |
-| `indexer.stats`   | per-indexer grabs, queries, failures                                    | `arr-core` (Prowlarr); later native `indexers`                                             |
-| `flow.elements`   | element catalogue and `run` for one element on a working file           | `convert-audio`, `convert-images`, `convert-books`, `convert-meta`, `convert-integrations` |
-| `notify.channel`  | deliver a notification                                                  | `notify-ntfy`, `notify-discord`, and so on                                                 |
-| `search`          | search this module's objects for the command palette                    | any module                                                                                 |
+| Capability         | Contract (summary)                                                      | Providers now and later                                                                    |
+| ------------------ | ----------------------------------------------------------------------- | ------------------------------------------------------------------------------------------ |
+| `host.stats`       | CPU, memory, load, temperatures snapshot                                | `system`                                                                                   |
+| `containers`       | list, stats, actions                                                    | `docker`                                                                                   |
+| `download.client`  | snapshot, completed since, actions (the `DownloadClient` trait as HTTP) | `dl-sabnzbd`, `dl-nzbget`, `dl-qbittorrent`, `dl-transmission`, `dl-deluge`                |
+| `media.playback`   | live sessions with file paths, session events                           | `plex-core`; later `jellyfin-core`                                                         |
+| `media.queue`      | queue entries, remove                                                   | `movies`, `tv`, `music`, `books`; later native `grabber`                                   |
+| `media.calendar`   | calendar entries in a range                                             | `movies`, `tv`, `music`, `books`; later native libraries                                   |
+| `media.wanted`     | missing and cutoff-unmet entries, search action                         | `movies`, `tv`, `music`, `books`; later native libraries                                   |
+| `media.history`    | grab, import, failure events                                            | `movies`, `tv`, `music`, `books`; later native                                             |
+| `media.library`    | library statistics, item lookup, rescan a path                          | `movies`, `tv`, `music`, `books`; later native libraries                                   |
+| `media.catalog`    | search external metadata and add an item                                | `movies`, `tv`, `music`, `books`; later native                                             |
+| `indexer.stats`    | per-indexer grabs, queries, failures                                    | `indexers` (Prowlarr); later native `indexers`                                             |
+| `flow.elements`    | element catalogue and `run` for one element on a working file           | `convert-audio`, `convert-images`, `convert-books`, `convert-meta`, `convert-integrations` |
+| `notify.channel`   | deliver a notification                                                  | `notify-ntfy`, `notify-discord`, and so on                                                 |
+| `settings.section` | a section contributed to a module's Settings view: title, route, role   | `profiles`, `indexers`, `renamer` and others, later                                        |
+| `search`           | search this module's objects for the command palette                    | any module                                                                                 |
 
 Rules:
 
@@ -1080,7 +1086,7 @@ Rules:
 - Events complement capabilities: a provider publishes `cap.<capability>.changed` so
   consumers refresh.
 - A provider only collects what someone consumes. The host tells a provider which of its
-  capabilities currently have consumers installed (`GET /v1/cap/demand`); `arr-core` does not
+  capabilities currently have consumers installed (`GET /v1/cap/demand`); `movies` does not
   poll calendars when no calendar consumer is installed.
 
 ### 18.3 What is a module: the rule

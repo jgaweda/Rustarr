@@ -15,60 +15,60 @@ Each area ships as the packs in this table (ARCH section 18: pack kinds and capa
 Every pack is enabled on its own. A `view` pack has no process. Where a section's "Pages"
 lists several views, each view is its own `view` pack unless the table says otherwise.
 
-| Area (section)      | Pack                                                                                       | Kind               | Provides                                                                                                            | Consumes                                                                    |
-| ------------------- | ------------------------------------------------------------------------------------------ | ------------------ | ------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------- |
-| Host telemetry (M1) | `system`                                                                                   | service            | `host.stats`, `search`                                                                                              |                                                                             |
-| Containers (M2)     | `docker`                                                                                   | service            | `containers`, `search`                                                                                              |                                                                             |
-|                     | `docker-logs`                                                                              | view               |                                                                                                                     | `containers`                                                                |
-| Unraid (M3)         | `unraid`                                                                                   | service            | `unraid.array`, `unraid.shares`, `unraid.vms`, `unraid.alerts`                                                      |                                                                             |
-|                     | `unraid-array`                                                                             | view               |                                                                                                                     | `unraid.array`                                                              |
-|                     | `unraid-shares`                                                                            | view               |                                                                                                                     | `unraid.shares`                                                             |
-|                     | `unraid-vms`                                                                               | view               |                                                                                                                     | `unraid.vms`                                                                |
-|                     | `unraid-alerts`                                                                            | view               |                                                                                                                     | `unraid.alerts`                                                             |
-| Dashboard (M4)      | `dashboard`                                                                                | service            |                                                                                                                     | widgets of every installed pack                                             |
-| Playback (M5)       | `plex-core`                                                                                | service            | `media.playback`                                                                                                    |                                                                             |
-|                     | `playback-analytics`                                                                       | service            | `playback.stats`                                                                                                    | `media.playback` (any provider)                                             |
-|                     | `playback-now`                                                                             | view               |                                                                                                                     | `media.playback`                                                            |
-|                     | `playback-history`, `playback-users`, `playback-libraries`, `playback-quality`             | view               |                                                                                                                     | `playback.stats`                                                            |
-| Downloads (M6)      | `dl-sabnzbd`, `dl-nzbget`, `dl-qbittorrent`, `dl-transmission`, `dl-deluge`                | service            | `download.client`                                                                                                   |                                                                             |
-|                     | `downloads-analytics`                                                                      | service            | `download.stats`                                                                                                    | `download.client` (any providers)                                           |
-|                     | `downloads-queue`                                                                          | view               |                                                                                                                     | `download.client`                                                           |
-|                     | `downloads-usenet`, `downloads-torrents`, `downloads-history`                              | view               |                                                                                                                     | `download.stats`                                                            |
-| Arr (M7)            | `arr-core`                                                                                 | service            | `media.queue`, `media.calendar`, `media.wanted`, `media.history`, `media.library`, `media.catalog`, `indexer.stats` |                                                                             |
-|                     | `arr-queue`                                                                                | view               |                                                                                                                     | `media.queue`                                                               |
-|                     | `arr-calendar`                                                                             | view               |                                                                                                                     | `media.calendar`                                                            |
-|                     | `arr-wanted`                                                                               | view               |                                                                                                                     | `media.wanted`                                                              |
-|                     | `arr-history`                                                                              | view               |                                                                                                                     | `media.history`                                                             |
-|                     | `arr-stats`                                                                                | view               |                                                                                                                     | `media.library`                                                             |
-|                     | `arr-add`                                                                                  | view               |                                                                                                                     | `media.catalog`                                                             |
-|                     | `arr-indexers`                                                                             | view               |                                                                                                                     | `indexer.stats`                                                             |
-| Flows (05-CONVERT)  | `convert`                                                                                  | service            | `flow.run`                                                                                                          | optional `media.playback`, `download.client`, `host.stats`, `flow.elements` |
-|                     | `convert-audio`, `convert-images`, `convert-books`, `convert-meta`, `convert-integrations` | service            | `flow.elements`                                                                                                     |                                                                             |
-|                     | `convert-scripts`                                                                          | service            | `flow.elements` (Function, Script), script store                                                                    |                                                                             |
-|                     | `convert-reports`                                                                          | view               |                                                                                                                     | `flow.run`                                                                  |
-|                     | `convert-workers`                                                                          | service            | remote worker gateway                                                                                               | `flow.run`                                                                  |
-|                     | `tool-ffmpeg`, `tool-ffmpeg-<variant>`, `tool-unrar` (ARCH 19.3)                           | tool               |                                                                                                                     |                                                                             |
-| Launcher (M9)       | `links`                                                                                    | service            |                                                                                                                     | optional `containers`                                                       |
-| Subtitles (M11)     | `subtitles`                                                                                | service            | `subtitle.status`                                                                                                   | `subtitle.provider`, optional `media.library`                               |
-|                     | `subs-opensubtitles`, `subs-subdl`, `subs-podnapisi`, and one per provider                 | service, on demand | `subtitle.provider`                                                                                                 |                                                                             |
-|                     | `subs-sync`                                                                                | service, on demand | `subtitle.sync`                                                                                                     |                                                                             |
-|                     | `subtitles-wanted`, `subtitles-history`                                                    | view               |                                                                                                                     | `subtitle.status`                                                           |
-| Audio tracks (M12)  | `audio-tracks`                                                                             | service            | `audio.status`                                                                                                      | `flow.run`, optional `media.library`, `release.search`                      |
-|                     | `audio-tracks-wanted`                                                                      | view               |                                                                                                                     | `audio.status`                                                              |
-| File sharing (M13)  | `share`                                                                                    | service            | public short links                                                                                                  |                                                                             |
-| Private (M10)       | `private`                                                                                  | service            | its own, not shared (privacy)                                                                                       |                                                                             |
-| Notifications       | `notify-ntfy`, `notify-discord`, `notify-telegram`, `notify-email`, `notify-webhook`       | service            | `notify.channel`                                                                                                    |                                                                             |
+| Area (section)      | Pack                                                                                                                            | Kind               | Provides                                                                                                                                            | Consumes                                                                    |
+| ------------------- | ------------------------------------------------------------------------------------------------------------------------------- | ------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------- |
+| Host telemetry (M1) | `system`                                                                                                                        | service            | `host.stats`, `search`                                                                                                                              |                                                                             |
+| Containers (M2)     | `docker`                                                                                                                        | service            | `containers`, `search`                                                                                                                              |                                                                             |
+|                     | `docker-logs`                                                                                                                   | view               |                                                                                                                                                     | `containers`                                                                |
+| Unraid (M3)         | `unraid`                                                                                                                        | service            | `unraid.array`, `unraid.shares`, `unraid.vms`, `unraid.alerts`                                                                                      |                                                                             |
+|                     | `unraid-array`                                                                                                                  | view               |                                                                                                                                                     | `unraid.array`                                                              |
+|                     | `unraid-shares`                                                                                                                 | view               |                                                                                                                                                     | `unraid.shares`                                                             |
+|                     | `unraid-vms`                                                                                                                    | view               |                                                                                                                                                     | `unraid.vms`                                                                |
+|                     | `unraid-alerts`                                                                                                                 | view               |                                                                                                                                                     | `unraid.alerts`                                                             |
+| Dashboard (M4)      | `dashboard`                                                                                                                     | service            |                                                                                                                                                     | widgets of every installed pack                                             |
+| Playback (M5)       | `plex-core`                                                                                                                     | service            | `media.playback`                                                                                                                                    |                                                                             |
+|                     | `playback-analytics`                                                                                                            | service            | `playback.stats`                                                                                                                                    | `media.playback` (any provider)                                             |
+|                     | `playback-now`                                                                                                                  | view               |                                                                                                                                                     | `media.playback`                                                            |
+|                     | `playback-history`, `playback-users`, `playback-libraries`, `playback-quality`                                                  | view               |                                                                                                                                                     | `playback.stats`                                                            |
+| Downloads (M6)      | `dl-sabnzbd`, `dl-nzbget`, `dl-qbittorrent`, `dl-transmission`, `dl-deluge`                                                     | service            | `download.client`                                                                                                                                   |                                                                             |
+|                     | `downloads` (hub)                                                                                                               | service            | `download.stats`, `settings.section` (the Download clients section, targets: movies, tv, music, books)                                              | `download.client` (any providers)                                           |
+|                     | `downloads-queue`, `downloads-usenet`, `downloads-torrents`, `downloads-history` (optional raw views, not installed by default) | view               |                                                                                                                                                     | `download.stats`, `download.client`                                         |
+| Starr modules (M7)  | `movies`, `tv`, `music`, `books`                                                                                                | service            | `media.queue`, `media.calendar`, `media.wanted`, `media.history`, `media.library`, `media.catalog` (each for its own kind), `settings.section` host | `settings.section`, optional `download.client`                              |
+|                     | `indexers`                                                                                                                      | service            | `indexer.stats`, `release.search`                                                                                                                   |                                                                             |
+| Games (M14)         | `games`                                                                                                                         | service            | `game.library`                                                                                                                                      | optional `game.metadata`                                                    |
+|                     | `games-meta-<provider>`                                                                                                         | service, on demand | `game.metadata`                                                                                                                                     |                                                                             |
+| Flows (05-CONVERT)  | `convert`                                                                                                                       | service            | `flow.run`                                                                                                                                          | optional `media.playback`, `download.client`, `host.stats`, `flow.elements` |
+|                     | `convert-audio`, `convert-images`, `convert-books`, `convert-meta`, `convert-integrations`                                      | service            | `flow.elements`                                                                                                                                     |                                                                             |
+|                     | `convert-scripts`                                                                                                               | service            | `flow.elements` (Function, Script), script store                                                                                                    |                                                                             |
+|                     | `convert-reports`                                                                                                               | view               |                                                                                                                                                     | `flow.run`                                                                  |
+|                     | `convert-workers`                                                                                                               | service            | remote worker gateway                                                                                                                               | `flow.run`                                                                  |
+|                     | `tool-ffmpeg`, `tool-ffmpeg-<variant>`, `tool-unrar` (ARCH 19.3)                                                                | tool               |                                                                                                                                                     |                                                                             |
+| Launcher (M9)       | `links`                                                                                                                         | service            |                                                                                                                                                     | optional `containers`                                                       |
+| Subtitles (M11)     | `subtitles`                                                                                                                     | service            | `subtitle.status`                                                                                                                                   | `subtitle.provider`, optional `media.library`                               |
+|                     | `subs-opensubtitles`, `subs-subdl`, `subs-podnapisi`, and one per provider                                                      | service, on demand | `subtitle.provider`                                                                                                                                 |                                                                             |
+|                     | `subs-sync`                                                                                                                     | service, on demand | `subtitle.sync`                                                                                                                                     |                                                                             |
+|                     | `subtitles-wanted`, `subtitles-history`                                                                                         | view               |                                                                                                                                                     | `subtitle.status`                                                           |
+| Audio tracks (M12)  | `audio-tracks`                                                                                                                  | service            | `audio.status`                                                                                                                                      | `flow.run`, optional `media.library`, `release.search`                      |
+|                     | `audio-tracks-wanted`                                                                                                           | view               |                                                                                                                                                     | `audio.status`                                                              |
+| File sharing (M13)  | `share`                                                                                                                         | service            | public short links                                                                                                                                  |                                                                             |
+| Private (M10)       | `private`                                                                                                                       | service            | its own, not shared (privacy)                                                                                                                       |                                                                             |
+| Notifications       | `notify-ntfy`, `notify-discord`, `notify-telegram`, `notify-email`, `notify-webhook`                                            | service            | `notify.channel`                                                                                                                                    |                                                                             |
 
 Notes:
 
-- `arr-core` connects to Sonarr, Radarr, Lidarr, Readarr and Prowlarr instances. It collects
-  only what installed consumers ask for (capability demand, ARCH 18.2). A user who wants only
-  a calendar enables `arr-core` and `arr-calendar` and nothing else is collected or shown.
+- The media managers are one module per kind: `movies`, `tv`, `music`, `books`. Each
+  connects to its source application over its API (Radarr, Sonarr, Lidarr, Readarr; several
+  instances allowed) and owns its own views, menu and settings (`02-FRONTEND.md` 4.4, 4.5).
+  They share one pure client crate (`pf-arr-client`) and one web package of shared components
+  (`web/packages/media-ui`), compiled into each module; they never depend on each other. In
+  the catalog an entry reads "Movies (Radarr)"; when the native stack replaces the source
+  (`08-NATIVE-MEDIA-STACK.md`), the module id, data and settings stay and only the source
+  changes. `indexers` does the same for Prowlarr.
 - The capabilities are named for the feature, not for arr. When native feature modules are
   built later (roadmap, README section 6), each provides the same capability and the views do
   not change. Planned native packs, one feature set each: `indexers` (search and definitions),
   `release-parser`, `custom-formats` and `quality-profiles`, `grabber` (decide and send to a
-  download client), `importer`, `renamer`, `library-movies`, `library-tv`, `library-music`,
+  download client), `importer`, `renamer`, `movies`, `tv`, `music`,
   `library-books`, `lists`, `subtitles`, `requests`, `blocklist`, `calendar-feed`.
 - Acquiring things for existing media is always its own feature set: subtitles (M11) and
   alternative audio tracks (M12) are separate packs, and so is anything similar later
@@ -365,7 +365,7 @@ sizes against the manifest), `POST layout/reset`.
 
 **Default layout.** Built from enabled modules in this order: `unraid.array`, `system.cpu`,
 `system.memory`, `system.network`, `docker.summary`, `unraid.parity`, `unraid.disks_temp`,
-`plex.now_playing`, `downloads.speed`, `arr.queue`, `arr.calendar`, `convert.queue`,
+`plex.now_playing`, `downloads.speed`, `movies.queue`, `movies.calendar`, `tv.calendar`, `convert.queue`,
 `links.apps`. Missing ones are skipped.
 
 **Page.** `02-FRONTEND.md` section 8. The module has no collector and no upstream.
@@ -486,7 +486,11 @@ with known answers, including a timezone boundary.
 
 ## M6. `downloads` (usenet and torrent analytics)
 
-**Purpose.** One view of every download client: live queue, speeds, and history analytics.
+**Purpose.** Read every download client (Usenet and torrent) and provide live item details and
+analytics to the media modules. **The owner does not interact with this module directly** (owner
+requirement, `02-FRONTEND.md` 4.6): there is no Downloads entry in the sidebar by default. Its
+data surfaces in the Activity view of Movies, TV Shows, Music and Books, and its client
+connections appear in their Settings under "Download clients".
 
 **Adapters.** One trait, one file per client under `upstream/`.
 
@@ -562,11 +566,21 @@ seeding size, torrent count), `GET stats/torrents/ratio` (overall ratio trend),
 `POST connections/{id}/{pause|resume}` and `POST items/{conn}/{id}/{pause|resume}` (admin,
 audited).
 
-**Pages.** Media, Downloads. Overview: speed tiles with tickers and a live flowing
-sparkline, a 30 day volume bar chart split by protocol, free space meters, active items.
-Usenet: queue table, per-server volume and article success, daily volume, failure reasons.
-Torrents: queue table with ratio and seeds, per-tracker table, ratio trend, seeding size
-trend, stalled list. History: virtualized table with filters.
+**Pages.** None by default. The queue detail and the analytics are components in
+`web/packages/media-ui`, used by the Activity view of each media module (Queue, History and
+Analytics, `02-FRONTEND.md` 4.6): speed tiles with tickers and a flowing sparkline, a 30 day
+volume chart split by protocol, free space meters, per-server and per-tracker tables, ratio and
+seeding trends, stalled and failed lists. The optional view packs `downloads-queue`,
+`downloads-usenet`, `downloads-torrents` and `downloads-history` render the same components as
+standalone pages for an admin who wants them.
+
+**Scoping.** Every queue item and every completed download carries its download id and category.
+The API takes a `scope` (module id, or all) and the hub resolves it by joining the source
+application's queue and history on download id, falling back to the category mapped in
+Settings. Analytics queries accept the same scope.
+
+**Settings (contributed to each media module's Settings view).** Client connections with test
+buttons, the category for each module, and "Detect from the source application"
 
 **Widgets.** `downloads.speed` (S, M), `downloads.queue` (M, L), `downloads.volume` (M),
 `downloads.ratio` (S), `downloads.free_space` (S).
@@ -578,9 +592,27 @@ Action guard and audit.
 
 ---
 
-## M7. `arr` (Sonarr, Radarr, Lidarr, Prowlarr)
+## M7. `movies`, `tv`, `music`, `books`, `indexers` (the starr modules)
 
-**Purpose.** One unified view over every arr instance, plus the common actions.
+**Purpose.** One module per kind of media, each shown in the sidebar under its own name
+(Movies, TV Shows, Music, Books) with the menu Library, Activity, Wanted, Settings
+(`02-FRONTEND.md` 4.4), and each keeping its own settings (4.5). Installing the module gives
+the sidebar entry. `indexers` is the same for Prowlarr: Indexers, Activity, Settings.
+
+**Structure.** One module template and one pure client crate serve all four kinds. What differs
+per kind is a small adapter: `movies` (Radarr, API `/api/v3`), `tv` (Sonarr, `/api/v3`),
+`music` (Lidarr, `/api/v1`), `books` (Readarr, `/api/v1`). Each module:
+
+- connects to one or more instances of its source (a connection per instance; instances show
+  as chips, not separate sidebar entries);
+- provides the `media.*` capabilities for its own kind, so the dashboard widgets, the
+  command palette and other modules work with it, and later with the native source;
+- contributes Settings sections (Connections, Display, Alerts, Source, About) and accepts
+  more from other packs through `settings.section`;
+- exposes its own settings, saved filters and view preferences only in its own Settings view.
+
+The rest of this section describes the shared behaviour; where it says "arr" read "the
+module's source application".
 
 **Data source.** The arr HTTP APIs, header `X-Api-Key`. Connection kinds `sonarr`, `radarr`
 (API base `/api/v3`), `lidarr`, `prowlarr` (API base `/api/v1`). All `multiple: true`.
@@ -633,35 +665,46 @@ Read the prior app's `src/lib/server/arr/` (`queue.ts`, `queueStatus.ts`, `calen
 `history.ts`, `seriesShape.ts`, `movieShape.ts`) for the exact upstream field meanings, and
 reuse `src/lib/server/migration/fixtures/sonarr/*.json` as fixtures.
 
-**Tables.** `arr_library_daily (connection_id, day, items, monitored, files, missing,
+**Tables.** `<module>_library_daily (connection_id, day, items, monitored, files, missing,
 size_on_disk, PRIMARY KEY (connection_id, day))` for growth charts. Everything else is
 snapshots in memory.
 
-**Collectors (per connection).** Queue: active 5s, idle 60s (`arr.queue`, `arr.badge` with the
+**Collectors (per connection).** Queue: active 5s, idle 60s (`<module>.queue`, `<module>.badge` with the
 queue count; tone `warn` when any entry has warnings). Health: 60s/300s, mirrored into kernel
 health as component `arr:<name>`. Calendar (next 14 days and previous 2): 5 min. Missing
 (first 200) and cutoff counts: 10 min. History (last 200): 60s/300s. Library stats: 30 min
 (the full `/series` or `/movie` list can be tens of megabytes: stream-parse into counters with
 `serde_json::Deserializer`, do not keep the list). Disk space: 5 min. Prowlarr stats: 10 min.
 
-**Metrics.** `arr.queue_size{conn}`, `arr.missing{conn}`, `arr.library_size{conn}` (bytes),
-`arr.grabs{indexer}`, `arr.indexer_failures{indexer}`, `arr.indexer_response_ms{indexer}`.
+**Metrics.** `<module>.queue_size{conn}`, `<module>.missing{conn}`, `<module>.library_size{conn}`
+(bytes). `indexers`: `indexers.grabs{indexer}`, `indexers.failures{indexer}`,
+`indexers.response_ms{indexer}`.
 
 **Endpoints.** `GET queue`, `calendar?from=&to=`, `missing`, `history`, `stats`, `health`,
 `diskspace`, `indexers`. Actions (admin, audited): `POST connections/{id}/search-missing`,
 `POST connections/{id}/rss-sync`, `POST missing/search` (body: connection id and item ids),
 `DELETE queue/{conn}/{id}?blocklist=`.
 
-**Pages.** Media, Library. Queue: unified table with a kind icon, instance chip, progress,
-status, warnings expander, remove action. Calendar: agenda list by day (default) and a month
-grid, coloured by kind, with a "have file" tick. Missing: table with select and "Search
-selected". History: table with event filter. Stats: per-instance cards (items, missing, size),
-quality distribution `BarList`, library size growth chart, disk space meters, health messages.
-Media, Indexers (when Prowlarr exists): per-indexer grabs, queries, failure rate, average
-response time, status.
+**Pages.** Each module follows the module menu (`02-FRONTEND.md` 4.4):
 
-**Widgets.** `arr.queue` (M, L), `arr.calendar` (M, L: next 7 days), `arr.missing` (S: counts
-per instance), `arr.library` (S, M: totals and size), `arr.health` (S).
+- **Library** (named Movies, TV Shows, Artists or Books). Poster grid and table modes, plus a
+  calendar mode (upcoming and recent, coloured by "have file"); filters (monitored, missing,
+  quality, instance, year, genre), sort, search; "Add new" opens a sheet that searches the
+  source's lookup, shows whether an item already exists, and adds it with root folder,
+  quality profile and monitor options. Item detail by drill-in with files, history and actions
+  (search, refresh, monitor, delete with confirmation). Library statistics (items, missing,
+  size, quality distribution, growth, disk space) sit in a collapsible header.
+- **Activity.** Queue (progress, status, warnings, remove with blocklist option), History
+  (event filter) and Blocklist.
+- **Wanted.** Missing and Cutoff unmet, select and "Search selected", "Search all".
+- **Settings.** The module's own Settings view (`02-FRONTEND.md` 4.5): Connections, Display,
+  Alerts, Source, About.
+- `indexers`: Indexers (per-indexer grabs, queries, failure rate, average response time,
+  status), Activity (history of searches), Settings.
+
+**Widgets** (each module declares its own, prefixed with its id): `<module>.queue` (M, L),
+`<module>.calendar` (M, L: next 7 days), `<module>.missing` (S), `<module>.library` (S, M:
+totals and size), `<module>.health` (S).
 
 **Tests.** Normalize per kind from fixtures (season pack, a movie with no file, an album; a
 queue item with `trackedDownloadStatus` warning; a paged response). Streaming library stats on
@@ -779,7 +822,7 @@ complicate version 3.
 
 **Design.** Connection kinds `whisparr` (with a `generation` option, auto-detected from
 `system/status`) and `stash`. Shared arr plumbing comes from the pure library crate
-`pf-arr-client` (also used by `arr-core`), not from another module. A small trait hides the
+`pf-arr-client` (also used by the `movies`, `tv`, `music` and `books` modules), not from another module. A small trait hides the
 generation difference:
 
 ```rust
@@ -949,7 +992,7 @@ title, and add it to the existing file. Its own feature set.
   2. Another copy found in the granted roots (same ids, different file).
   3. A release found through a `release.search` provider and fetched through a
      `download.client` provider into the module's work directory. `release.search` is provided
-     later by a native `indexers` pack or through Prowlarr in `arr-core`; until a provider is
+     later by a native `indexers` pack or through the `indexers` module (Prowlarr); until a provider is
      enabled, only sources 1 and 2 are offered. The donor file is a work file and is deleted
      after use unless the owner keeps it.
 - Extraction: the wanted track is copied out of the donor without re-encoding.
@@ -1165,6 +1208,107 @@ Resumable upload across a simulated reload, with a corrupted chunk rejected. Dro
 file still being written is not taken until stable; expiry subfolders. Quota and free-space
 refusal before writing. Start-up reconciliation of orphans and broken links. Range requests.
 File names with path separators, control characters and very long names are sanitised.
+
+---
+
+## M14. `games` (browse the whole game library)
+
+Owner requirement (2026-11-28): the games module lets the owner browse **every part** of the
+library, not only the games. It follows the module menu (`02-FRONTEND.md` 4.4): Games,
+Activity, Wanted, Settings, with module-scoped settings (4.5). Pack `games`, permissions
+`host_fs_read`, `media_write` (only for the guarded copy action below).
+
+**Read first.** The prior app's `src/lib/server/roms/` (scanner, archive, `dat`, `bios`,
+`emulators`, `catalog`, `matching`, `hashing`, `shelf`, `collections`, `discovery`, `media`,
+`manuals`, `missing`) and its `docs/roms/` (`COLLECTIONS.md`, `DISCOVER.md`, `OVERVIEW.md`,
+`EXPORT.md`, `PLAY.md`) for behaviour, and its fixtures and tests as test vectors. Rewrite in
+Rust; do not wrap it.
+
+**What the library contains, and how each part is browsed.** The Games view has a "Browse by"
+control. Each part has its own list, filters and detail page.
+
+| Part                    | What it is                                                                                        | Browse view                                                                                                        |
+| ----------------------- | ------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
+| Systems                 | Consoles, handhelds, arcade, computers: counts, size, region mix, completion against the DAT      | Grid of systems with art; open one to see its games                                                                |
+| Games                   | One entry per game, grouping its files, regions, languages, revisions, disc sets, patches         | Filterable grid and table: system, region, language, genre, year, players, favourite, has art, verified, duplicate |
+| BIOS and firmware       | Files that emulators need, per system, required or optional                                       | Per system: required file list with status (present and verified, wrong hash, missing), which emulators need it    |
+| Emulators and cores     | Emulator programs, cores and their configuration found in the library folders                     | List by system and platform with version and the systems it covers; read only                                      |
+| Media                   | Box art, screenshots, videos, marquees, manuals, music                                            | Gallery per game and per system; "missing art" filter                                                              |
+| Frontend data           | Playlists, game lists and metadata files used by emulation frontends                              | List of detected frontends and their data with the number of entries and any that point at missing files           |
+| DATs and verification   | Reference lists that say what a complete set contains, and how the library compares               | Per DAT: matched, unmatched, missing, extra; click through to the games                                            |
+| Collections and sources | Separate roots (for example a master drive and the server's own folders) compared with each other | Side by side comparison: what each has, what the other lacks; the guarded copy action below                        |
+| Folders                 | The raw tree of the configured roots                                                              | A file browser with name, size, hash state and which game or part each file belongs to                             |
+| Duplicates and versions | Same game in several files or revisions, same file in several places                              | Groups with the recommended keeper and the reasons                                                                 |
+
+**Sources and scanning.**
+
+- Roots are folders the admin lists in the module's Settings (a name, a path, a purpose:
+  games, BIOS, emulators, media, frontend data, mixed). They are mounted **read-only** by
+  default. Scanning never writes to a root.
+- Two passes as in the prior app: a quick pass (walk, group files into games, read archive and
+  disc image headers, write the catalog at once) and a hashing pass (CRC32 and SHA-1, MD5 for
+  BIOS), resumable, cached by path, size and modified time, with a per-root hash size limit.
+  Progress is shown in Activity with real counts.
+- Archives: read zip and 7z contents in Rust (`zip`, a pure-Rust 7z reader). Disc images: read
+  the CHD header and ISO, CUE and BIN structures in Rust, read only. **No conversion tools run**
+  (the prior app called an external CHD tool; this module does not, per the Rust-only rule).
+  Formats that need an external tool to read inside are listed as "not inspected".
+- System detection from folder name and extension tables, then confirmed by DAT match and
+  header sniffing. The tables are data files in the module, not code.
+- DAT files are supplied by the owner (a folder or upload). The module ships none.
+- Metadata and art come from the files already present, the DAT, and optional provider packs
+  (`games-meta-<provider>`, on demand, capability `game.metadata`, credentials as connections of
+  that pack). Candidate providers, to be verified for terms and availability before use:
+  ScreenScraper, IGDB, TheGamesDB, libretro thumbnails. Art is stored in the module's data
+  directory, never beside the games, unless the owner turns on sidecar writing.
+- Nothing is sent to a provider except identifiers and hashes of the owner's own files, and
+  only when a provider pack is enabled.
+
+**Safety.** The module is read only everywhere except one action.
+
+- **Copy missing** (Collections view): copies files a target root lacks from a source root. It
+  never deletes, moves or overwrites. It runs through `pf-media-safety` (new files only,
+  journaled, hash verified after copy, the target must be a granted writable root). With no
+  writable root granted, the action is absent and the UI says which mount to change.
+- Rename, organise and delete are not provided in the first version.
+- A file changing during a scan is re-read; a vanished file is marked missing, never removed
+  from disk.
+
+**Tables.** `games_roots`, `games_systems`, `games_games`, `games_files` (path, size, mtime,
+crc32, sha1, md5, game_id, state), `games_bios` (system, file, requirement, hash, status),
+`games_emulators`, `games_media`, `games_frontend_items`, `games_dats`, `games_dat_entries`,
+`games_collections`, `games_user_prefs`, `games_runs`.
+
+**Capabilities.** Provides `game.library` (systems, games, counts) and `search` for the command
+palette. Consumes optional `game.metadata`.
+
+**Collectors and jobs.** Jobs: `games.scan` (quick), `games.hash`, `games.match_dats`,
+`games.fetch_art` (only with a provider), `games.copy` (guarded). A change watcher on roots
+where the file system supports it, with the scan interval as the fallback.
+
+**Pages.**
+
+- **Games.** Browse by Systems, Games, BIOS, Emulators, Media, Frontend data, DATs, Sources,
+  Folders, Duplicates. Virtualised lists (libraries reach hundreds of thousands of files).
+  Game detail: files and hashes, regions and revisions, art, DAT status, which BIOS it needs,
+  which emulators cover its system.
+- **Activity.** Scans, hashing, DAT matching, art fetching and copies with progress, errors
+  and history.
+- **Wanted.** Games missing against each DAT, missing required BIOS files, games without art,
+  with bulk actions that apply (fetch art, copy missing).
+- **Settings.** Roots, scan options and hash limits, DAT folders, providers, display options,
+  the copy target. All stored with the module.
+
+**Widgets.** `games.summary` (S, M: systems, games, size), `games.recent` (M),
+`games.missing` (S: BIOS and DAT gaps).
+
+**Tests.** Scanner over generated fixture trees (tiny files, zips, a 7z, nested archives,
+multi-disc sets, odd names); hashing and caching; DAT matching with the prior app's vectors;
+system detection tables; BIOS requirement status; a 200,000-file generated tree stays within a
+memory bound and lists page in under 50 ms; the module never opens a file under a root for
+writing except through `pf-media-safety` (a test mounts roots read-only and runs every action);
+copy missing never overwrites (hash of an existing target file is unchanged) and survives crash
+injection.
 
 ---
 

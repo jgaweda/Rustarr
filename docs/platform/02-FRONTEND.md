@@ -126,18 +126,18 @@ Build rules for a module package (shared `vite.module.ts` preset in `@platform/w
 The shell sets `window.__platform` before any module loads. `@platform/web-sdk` re-exports it with
 types, so module code writes `import { api, live, toast } from '@platform/web-sdk'`.
 
-| Member                        | Purpose                                                                     |
-| ----------------------------- | --------------------------------------------------------------------------- |
-| `webApi`                      | `{ major: 1, minor: n }`                                                    |
-| `api(path, init)`             | The shell's fetch client (section 3.1)                                      |
-| `live(key, fetcher, opts)`    | The shared live-query cache (section 3.2), returned as a subscribable store |
-| `events.on(topic, fn)`        | The single shared event stream (section 3.3)                                |
-| `nav.go(path)`, `nav.current` | Navigation through the shell router, so transitions apply                   |
-| `user`, `can(role)`           | Current user and role check                                                 |
-| `toast`, `confirm`, `sheet`   | Shell overlays, so stacking and focus are managed in one place              |
-| `beacon(el)`, `land`          | The two signature gestures (section 6.4)                                    |
-| `prefs`                       | Theme, density, reduced motion, time format                                 |
-| `widgets.mount(id, el, props)` | Mount another module's widget by id (added, `docs/DECISIONS.md` L6)        |
+| Member                         | Purpose                                                                     |
+| ------------------------------ | --------------------------------------------------------------------------- |
+| `webApi`                       | `{ major: 1, minor: n }`                                                    |
+| `api(path, init)`              | The shell's fetch client (section 3.1)                                      |
+| `live(key, fetcher, opts)`     | The shared live-query cache (section 3.2), returned as a subscribable store |
+| `events.on(topic, fn)`         | The single shared event stream (section 3.3)                                |
+| `nav.go(path)`, `nav.current`  | Navigation through the shell router, so transitions apply                   |
+| `user`, `can(role)`            | Current user and role check                                                 |
+| `toast`, `confirm`, `sheet`    | Shell overlays, so stacking and focus are managed in one place              |
+| `beacon(el)`, `land`           | The two signature gestures (section 6.4)                                    |
+| `prefs`                        | Theme, density, reduced motion, time format                                 |
+| `widgets.mount(id, el, props)` | Mount another module's widget by id (added, `docs/DECISIONS.md` L6)         |
 
 A module never opens its own `EventSource`, never calls `fetch` directly and never touches
 `history`. An ESLint preset in `@platform/web-sdk` enforces this.
@@ -215,43 +215,58 @@ the shared `fixtures/` files, so front-end and back-end tests agree.
 
 ### 4.1 Model
 
-Three levels, all generated from `GET /api/shell/manifest`.
+Owner requirement (2026-11-28): modules appear in a **sidebar** under their own names, and a
+module's views open from a short menu under it, as in the Radarr sidebar. Three levels, all
+generated from `GET /api/shell/manifest`.
 
-| Level       | Desktop (1024px and up)                             | Tablet (640 to 1023px)     | Phone (under 640px)                   |
-| ----------- | --------------------------------------------------- | -------------------------- | ------------------------------------- |
-| 1. Spaces   | Left rail, 64px, icon over a small label            | Left rail, 56px, icons     | Bottom bar, up to 5 items             |
-| 2. Sections | Tab row under the top bar, with sliding ink         | Same, scrolls sideways     | Scrolling tab row under the title     |
-| 3. Views    | Segmented control in the page header, right aligned | Segmented, below the title | Segmented, full width, below the tabs |
+| Level                 | Desktop (1024px and up)                                                    | Tablet (640 to 1023px)                         | Phone (under 640px)                                    |
+| --------------------- | -------------------------------------------------------------------------- | ---------------------------------------------- | ------------------------------------------------------ |
+| 1. Spaces (groups)    | Group headings in the sidebar (Home, Media, Server, Tools)                 | Icon rail with a divider between groups        | Bottom bar, up to 5 items; a group opens a module list |
+| 2. Modules (sections) | Sidebar items: icon and label, 232px wide, collapsible to a 64px icon rail | Icons only; the label shows on hover and focus | The list sheet; the module name is the page title      |
+| 3. Views              | Nested under the active module in the sidebar (one module open at a time)  | Tab row below the title                        | Scrolling tab row below the title                      |
 
-Layout (desktop):
+Layout (desktop, expanded):
 
 ```
-+------+--------------------------------------------------------------+
-| logo |  Server                              [search]  [bell] [user] |
-+------+--------------------------------------------------------------+
-| Home |  Overview   Array   Docker(3)   VMs   Shares                 |
-| Srvr |  --------           ======                                   |
-| Media+--------------------------------------------------------------+
-| Tools|  Docker                                  [Running|All|Stats] |
-|      |                                                              |
-|  ..  |  page content                                                |
-| Act  |                                                              |
-| Set  |                                                              |
-+------+--------------------------------------------------------------+
++--------------------+----------------------------------------------------+
+| logo               |  Movies                     [search] [bell] [user] |
++--------------------+----------------------------------------------------+
+| HOME               |  page content for the selected view                |
+|   Dashboard        |                                                    |
+| MEDIA              |                                                    |
+|   Movies        3  |                                                    |
+|     Movies         |                                                    |
+|     Activity       |                                                    |
+|     Wanted         |                                                    |
+|     Settings       |                                                    |
+|   TV Shows         |                                                    |
+|   Music            |                                                    |
+|   Games            |                                                    |
+|   Playback         |                                                    |
+| SERVER             |                                                    |
+|   Overview ...     |                                                    |
+| TOOLS ...          |                                                    |
++--------------------+                                                    |
+| Activity  Settings |                                                    |
++--------------------+----------------------------------------------------+
 ```
+
+The sidebar replaces the earlier icon rail plus section tab row on desktop, because a vertical
+list scales to many modules where a tab row does not, and it is the layout the owner knows.
+Tablet and phone keep a compact form of the same structure.
 
 ### 4.2 Rules
 
-- **Spaces** come from the manifest's `spaces`, ordered by `order`. A space with no visible
-  section is not shown. Activity and Settings are pinned at the bottom of the rail and are not
-  spaces.
-- **Space overflow.** The rail shows at most 7 spaces, the phone bar 4 plus "More". Extra
-  spaces go into a "More" popover (rail) or sheet (phone). The user can reorder and pin spaces
-  in Settings, Appearance. Order is saved in `user.prefs.nav`.
-- **Clicking a space** goes to the last section the user visited in that space
-  (`sessionStorage`), or the first section.
-- **Sections** come from `nav` entries with that space, ordered by `order`. When they do not
-  fit, the row scrolls and fades at the edges. No second row, no dropdown.
+- **Spaces** come from the manifest's `spaces`, ordered by `order`, and are the group headings
+  of the sidebar. A space with no visible module is not shown. The global Activity and Settings
+  entries are pinned at the bottom of the sidebar and are not spaces.
+- **Overflow.** On desktop the sidebar scrolls; groups can be collapsed and the state is saved in
+  `user.prefs.nav`. The phone bar shows 4 groups plus "More". Users can reorder modules within
+  a group and pin favourites to the top in Settings, Appearance.
+- **Clicking a module** opens the last view the user visited in it (`sessionStorage`), or its
+  first view, and expands its views in the sidebar. Only the active module is expanded.
+- **Modules** come from `nav` entries with that space, ordered by `order`. Collapsing the
+  sidebar shows icons only, with accessible names and tooltips.
 - **Views** come from the entry's `views`. A view is a real URL
   (`/media/downloads/usenet`), so it is linkable and the back button works.
 - **Selection is immediate.** The active state follows the navigation target, not the loaded
@@ -263,40 +278,131 @@ Layout (desktop):
   and do not pulse.
 - **Health.** A module whose health is `degraded` or `down` adds a warn or error dot to its
   sections. Hovering shows the message.
-- **Keyboard.** `g` then `h/s/m/t` switches space. `[` and `]` move between sections.
-  `1` to `9` select a view. `Cmd/Ctrl+K` opens the command palette. Arrow keys move within the
-  rail and tab rows (roving tabindex). All of it is listed in a `?` help sheet.
+- **Keyboard.** `g` then `h/m/s/t` jumps to a group's last module. `[` and `]` move between
+  modules, `1` to `9` select a view. `Cmd/Ctrl+K` opens the command palette. Up and down arrows
+  move through the sidebar list (roving tabindex); right arrow expands, left collapses. All of
+  it is listed in a `?` help sheet.
 - **Command palette.** Indexes every nav entry and view, every module's declared actions
   (the entry's `actions`), containers, arr instances and links. Fuzzy
   match, recent items first, runs entirely on the client.
-- **Accessibility.** The rail is `<nav aria-label="Spaces">`, the tab row is
-  `<nav aria-label="Sections">` with `aria-current="page"` (these are links, not ARIA tabs).
-  Views use the same pattern. Focus moves to the page `<h1>` after navigation. A skip link
-  targets `<main>`.
+- **Accessibility.** The sidebar is `<nav aria-label="Main">`; each group is a list with a
+  heading, the active module has `aria-current="page"` and its views are a nested list
+  (these are links, not ARIA tabs). On tablet and phone the view row uses the same pattern.
+  Focus moves to the page `<h1>` after navigation. A skip link targets `<main>`.
 
 ### 4.3 Near-term map
 
-| Space   | Section        | Path               | Module                          | Views                                                               |
-| ------- | -------------- | ------------------ | ------------------------------- | ------------------------------------------------------------------- |
-| Home    | Dashboard      | `/`                | `dashboard`                     | none                                                                |
-| Server  | Overview       | `/server`          | `system`                        | none                                                                |
-| Server  | Array          | `/server/array`    | `unraid`                        | Disks, Pools, Parity                                                |
-| Server  | Shares         | `/server/shares`   | `unraid`                        | none                                                                |
-| Server  | Docker         | `/server/docker`   | `docker`                        | Containers, Stats                                                   |
-| Server  | VMs            | `/server/vms`      | `unraid`                        | none                                                                |
-| Server  | Alerts         | `/server/alerts`   | `unraid`                        | none                                                                |
-| Media   | Plex           | `/media/plex`      | `plex`                          | Now Playing, History, Users, Libraries, Quality                     |
-| Media   | Downloads      | `/media/downloads` | `downloads`                     | Overview, Usenet, Torrents, History                                 |
-| Media   | Library        | `/media/library`   | `arr`                           | Queue, Calendar, Missing, History, Stats                            |
-| Media   | Indexers       | `/media/indexers`  | `arr`                           | none (only when a Prowlarr connection exists)                       |
-| Media   | Subtitles      | `/media/subtitles` | `subtitles`                     | Wanted, Library, History, Providers, Profiles                       |
-| Media   | Audio          | `/media/audio`     | `audio-tracks`                  | Wanted, History, Profiles                                           |
-| Tools   | Flows          | `/tools/flows`     | `convert` (see `05-CONVERT.md`) | Overview, Files, Flows, Libraries, Scripts, Workers, Reports, Trash |
-| Tools   | Apps           | `/tools/apps`      | `links`                         | none                                                                |
-| Tools   | Share          | `/tools/share`     | `share`                         | Share, Active, History                                              |
-| Private | (locked space) | `/private`         | `private`                       | Browse, Library, Performers, Studios, Downloads, Stats              |
+| Space   | Module (sidebar name) | Path               | Pack                            | Views                                                                      |
+| ------- | --------------------- | ------------------ | ------------------------------- | -------------------------------------------------------------------------- |
+| Home    | Dashboard             | `/`                | `dashboard`                     | none                                                                       |
+| Media   | Movies                | `/media/movies`    | `movies` (Radarr source)        | Movies, Activity, Wanted, Settings                                         |
+| Media   | TV Shows              | `/media/tv`        | `tv` (Sonarr source)            | TV Shows, Activity, Wanted, Settings                                       |
+| Media   | Music                 | `/media/music`     | `music` (Lidarr source)         | Artists, Activity, Wanted, Settings                                        |
+| Media   | Books                 | `/media/books`     | `books` (Readarr source)        | Books, Activity, Wanted, Settings                                          |
+| Media   | Games                 | `/media/games`     | `games`                         | Games, Activity, Wanted, Settings                                          |
+| Media   | Playback              | `/media/playback`  | `plex-core` and view packs      | Now Playing, History, Users, Libraries, Quality                            |
+| Media   | Indexers              | `/media/indexers`  | `indexers` (Prowlarr source)    | Indexers, Activity, Settings                                               |
+| Media   | Subtitles             | `/media/subtitles` | `subtitles`                     | Wanted, Library, History, Providers, Profiles                              |
+| Media   | Audio                 | `/media/audio`     | `audio-tracks`                  | Wanted, History, Profiles                                                  |
+| Server  | Overview              | `/server`          | `system`                        | none                                                                       |
+| Server  | Array                 | `/server/array`    | `unraid`                        | Disks, Pools, Parity                                                       |
+| Server  | Shares                | `/server/shares`   | `unraid`                        | none                                                                       |
+| Server  | Docker                | `/server/docker`   | `docker`                        | Containers, Stats                                                          |
+| Server  | VMs                   | `/server/vms`      | `unraid`                        | none                                                                       |
+| Server  | Alerts                | `/server/alerts`   | `unraid`                        | none                                                                       |
+| Tools   | Flows                 | `/tools/flows`     | `convert` (see `05-CONVERT.md`) | Overview, Files, Flows, Libraries, Scripts, Workers, Reports, Trash        |
+| Tools   | Apps                  | `/tools/apps`      | `links`                         | none                                                                       |
+| Tools   | Share                 | `/tools/share`     | `share`                         | Share, Active, History                                                     |
+| Private | (locked space)        | `/private`         | `private`                       | Library, Activity, Wanted, Settings (Browse and Performers inside Library) |
 
-Each row and each view is delivered by the pack named in `03-MODULES.md`, "Pack decomposition". A view whose pack is not enabled is simply absent from the tab row. A `view` pack is a web bundle only and loads exactly like a service module's bundle (section 2); it reads data through `/api/cap/<capability>/...` instead of `/api/m/<id>/...`.
+There is no Downloads entry. Download clients (Usenet and torrent) work behind the scenes and
+the owner never needs to open them: their details and analytics appear inside the Movies, TV
+Shows, Music and Books modules (section 4.6). Each module and each view is delivered by the
+pack named in `03-MODULES.md`, "Pack decomposition". A module whose pack is not enabled is absent from the sidebar. Every module
+that has settings or connections also gets a final **Settings** view (section 4.5), even
+where the table does not list one.
+
+### 4.4 The module menu convention
+
+Media managers (Movies, TV Shows, Music, Books, Games, Private) share one menu, modelled on
+the Radarr sidebar. Other modules (Playback, Server) define the views that suit them.
+
+| View      | Id         | Route                    | Contents                                                                                                                                                                                                                   |
+| --------- | ---------- | ------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| (library) | `library`  | `/media/movies`          | Named after the module's noun (Movies, TV Shows, Artists, Books, Games). Poster grid, table and, where it applies, calendar modes; filters, sort, search; an "Add new" button that opens a sheet; item detail by drill-in. |
+| Activity  | `activity` | `/media/movies/activity` | Queue, History, Blocklist and Analytics as a segmented control inside the page (query `?tab=`, not separate nav entries). Details of the download client for each item and the analytics are in section 4.6.               |
+| Wanted    | `wanted`   | `/media/movies/wanted`   | Missing and Cutoff unmet as a segmented control, with bulk "Search selected" and "Search all".                                                                                                                             |
+| Settings  | `settings` | `/media/movies/settings` | Module-scoped settings, section 4.5.                                                                                                                                                                                       |
+
+- The first view is the module's landing page. Calendar and Add New are part of it, not
+  separate menu entries, so the menu stays at four items.
+- Several instances of one source (for example Radarr HD and Radarr 4K) appear as filter
+  chips in these views, not as separate sidebar entries.
+- The command palette lists views as "Movies: Wanted" and so on.
+- A module declares these through `NavView.standard` (ARCH 3.6) so the shell supplies the
+  icons and order and the palette can recognise them.
+
+### 4.5 Module-scoped settings
+
+Owner requirement (2026-11-28): settings stick with the module.
+
+- Everything a module owns lives in that module's database and shows only in that module's
+  Settings view: its settings, its connections, saved filters, column and layout choices.
+  They survive disable and enable and module updates. "Delete data" is the only thing that
+  removes them. They export and import with the module (ARCH 20.6).
+- Two scopes. A `module` setting is shared by everyone and admin-only by default. A `user`
+  setting is one user's preference for that module (poster size, default view mode).
+- The shell supplies the Settings view for any module that declares settings or connection
+  kinds: sections generated from `SettingSpec`, the connection list with test buttons, the
+  module's version, health and logs, and a "Reset settings" and "Delete data" area. A module
+  may supply its own `settings` page and embed the generated sections in it.
+- The global Settings entry at the bottom of the sidebar holds only host-level things:
+  Modules, Users and tokens, Appearance, notification channels, Backups, About. The Modules
+  page links each module to its own Settings view.
+- Standard sections for a media manager in its first release (remote source): Connections,
+  Download clients (when a download pack is installed), Display, Alerts, Source (remote or native, and the migration stage, see
+  `08-NATIVE-MEDIA-STACK.md` section 3.2) and About. Anything the remote application owns, such
+  as quality profiles or indexers, is shown as a link that opens that application. As native
+  packs arrive they contribute more sections to the same Settings view (Media management,
+  Profiles, Custom formats, Indexers, Download clients, Naming, Import lists) through the
+  `settings.section` capability, so the Settings view grows without the module changing.
+
+### 4.6 Download clients stay behind the scenes
+
+Owner requirement (2026-11-28): the owner never needs to see or use a Usenet or torrent client.
+They work with the Movies, TV Shows, Music and Books modules (the Radarr and Sonarr experience),
+and the download details and analytics are inside those modules.
+
+- **No sidebar entry.** The download client packs and the `downloads` analytics pack add no
+  navigation. The optional standalone views (queue, Usenet, Torrents, history) exist as view
+  packs that are not installed by default; an admin who wants a raw client view can enable them
+  and they then add a Downloads entry.
+- **Activity, Queue.** Each queue row is the module's own item (a movie, an episode) with the
+  state of its download joined in by download id: protocol (Usenet or torrent), client name,
+  state (queued, downloading, paused, verifying, repairing, extracting, seeding, stalled,
+  failed), speed, ETA, size and progress, and for torrents seeds, peers and ratio. Expanding a
+  row shows the detail: client, category, tracker or Usenet server, save path, errors and the
+  history of that download. Row actions (pause, resume, remove, with blocklist option) go
+  through the client packs and are admin only and audited.
+- **Activity, History.** Grabs, imports and failures, each with the download that carried it
+  (protocol, client, indexer or tracker, average speed, duration).
+- **Activity, Analytics.** Scoped to this module's downloads: current speed (down and up), a
+  30 day volume chart split by protocol, success rate and common failure reasons, average and
+  peak speed, per Usenet server volume and article success, per tracker uploaded, downloaded
+  and ratio, seeding size and stalled items, and indexer performance for this module's grabs.
+  Components live in `web/packages/media-ui` and are shared by every media module.
+- **Library item detail** shows the download history of that item with the same details.
+- **Settings, Download clients.** Connecting and testing Usenet and torrent clients, and which
+  client category belongs to this module (for example movies or tv). The section is contributed
+  by the `downloads` pack to the Settings view of each media module it targets
+  (`settings.section` with `targets`), so one client serves Movies and TV, while the client
+  connections stay stored with the `downloads` pack and survive disable and enable.
+- **Zero-step setup.** When a Radarr or Sonarr connection is added, the module reads that
+  application's download client list (names, hosts, ports, protocols; credentials are not
+  returned) and offers to create matching client connections, asking only for the credentials.
+- **Attribution.** A download belongs to a module through its download id as reported in the
+  source application's queue and history, with the client category as the fallback.
+- **Dashboard.** The `downloads` pack may still provide global widgets (speed, volume, ratio).
 
 ## 5. Design tokens
 

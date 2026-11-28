@@ -194,3 +194,21 @@ it changes. Add new entries at the end; never renumber. If a decision is reverse
 - **What it does not decide.** Free to use is not the same as a software licence. The licence
   is still GPL-3.0-or-later (`LICENSE`). Whether to change it is a separate owner decision,
   and it is the thing that governs reuse of other people's code (see L14).
+
+## L22. Owner requirements added after the first build session (2026-11-28)
+
+- **Sidebar and module menu.** Modules appear in a sidebar under their own names. A starr
+  module (Radarr, Sonarr, Lidarr, Readarr source) appears as Movies, TV Shows, Music or Books
+  with the views Library, Activity, Wanted and Settings. Plan: D18, `02-FRONTEND.md` 4.1 and 4.4.
+- **Module-scoped settings.** Settings stick with the module. Plan: D19, `02-FRONTEND.md` 4.5,
+  `ARCH` 3.6 (`SettingSpec.scope`, `NavView.standard`).
+- **Games.** Browse every part of the library. Plan: D20, `03-MODULES.md` M14, Phase 3G.
+- **Packs replaced.** `arr-core` and the `arr-queue`, `arr-calendar`, `arr-wanted`,
+  `arr-history`, `arr-stats`, `arr-add`, `arr-indexers` view packs are replaced by the modules
+  `movies`, `tv`, `music`, `books` and `indexers`. Nothing was built under the old names.
+- **Code impact.** The shell currently implements the earlier icon rail plus tab row; P1.6 now
+  replaces it with the sidebar. The `NavEntry`, `NavView` and `SettingSpec` types in `pf-core`
+  need the new fields (`standard`, `section`, `scope`).
+- **Download clients are invisible (D21).** No Downloads entry in the sidebar by default; the
+  details and analytics live in each media module's Activity view, the client connections in its
+  Settings, `downloads` is a hub pack, and the raw views are optional view packs.
