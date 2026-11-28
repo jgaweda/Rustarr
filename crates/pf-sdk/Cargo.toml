@@ -1,0 +1,32 @@
+[package]
+name = "pf-sdk"
+description = "The module SDK: the Module trait, ModuleCtx and the runtime behind pf_sdk::run."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+pf-core.workspace = true
+pf-ipc.workspace = true
+tokio.workspace = true
+tokio-util = { workspace = true, features = ["rt"] }
+axum.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+sqlx.workspace = true
+async-trait.workspace = true
+tracing.workspace = true
+tracing-subscriber.workspace = true
+arc-swap.workspace = true
+sha2.workspace = true
+rand.workspace = true
+
+[dev-dependencies]
+tower.workspace = true
+tempfile.workspace = true
+http-body-util.workspace = true
+tokio = { workspace = true, features = ["test-util"] }
+
+[lints]
+workspace = true
