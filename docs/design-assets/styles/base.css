@@ -1,0 +1,198 @@
+/*
+ * Base accessibility and motion layer: focus rings, reduced motion,
+ * reduced transparency / increased contrast, materials, touch input sizing.
+ *
+ * The global rules sit in the utilities layer behind :where() (zero
+ * specificity). That lets them override daisyUI's component focus colors
+ * (components layer) while any explicit Tailwind utility on an element
+ * (specificity >= 0,1,0) still wins.
+ */
+
+@layer utilities {
+	/*
+	 * Display face on the largest titles only. Zero specificity, so an explicit
+	 * font-* utility on an element still wins. The attribute selectors catch the
+	 * same sizes behind a breakpoint prefix (md:text-display, sm:text-title-1).
+	 */
+	:where(
+		.text-hero,
+		.text-display,
+		.text-large-title,
+		.text-title-1,
+		[class*=':text-hero'],
+		[class*=':text-display'],
+		[class*=':text-large-title'],
+		[class*=':text-title-1']
+	) {
+		font-family: var(--font-display);
+	}
+
+	/*
+	 * Such a title is in Jost at every width, so below its breakpoint the
+	 * title-2 size takes Jost's 600 weight as well (700 reads heavy). An
+	 * explicit font-bold still wins.
+	 */
+	.text-title-2:is(
+			[class*=':text-hero'],
+			[class*=':text-display'],
+			[class*=':text-large-title'],
+			[class*=':text-title-1']
+		):not(.font-bold) {
+		font-weight: 600;
+	}
+
+	/* One focus ring everywhere: 2px tint, offset from the element. */
+	:where(:focus-visible) {
+		outline: 2px solid var(--tint);
+		outline-offset: 2px;
+	}
+
+	/* Text fields and selects use an inset ring instead (no layout jump next to neighbours). */
+	:where(.input, .select, .textarea):where(:focus, :focus-within, :open) {
+		--input-color: var(--tint);
+		outline: 2px solid var(--tint);
+		outline-offset: -1px;
+		box-shadow: none;
+	}
+	:where(.input-error, .select-error, .textarea-error):where(:focus, :focus-within, :open) {
+		--input-color: var(--color-error);
+		outline-color: var(--color-error);
+	}
+	/* The native control inside a daisyUI .input/.select wrapper: the wrapper draws the ring. */
+	:where(.input, .select, .textarea) :where(input, select, textarea):focus-visible {
+		outline: none;
+	}
+
+	/*
+	 * TRANSITIONAL bridge. `secondary` is now a neutral gray fill (btn/badge
+	 * backgrounds), so as a text color it would be near-invisible. Older markup
+	 * (~36 uses) used text-secondary as a second hue; keep it legible as label-2
+	 * until the Track H codemod replaces those uses, then delete this block.
+	 * Declared after Tailwind's generated utilities, so it wins at equal specificity.
+	 */
+	.text-secondary {
+		color: var(--label-2);
+	}
+	.text-secondary\/60 {
+		color: color-mix(in oklab, var(--label-2) 60%, transparent);
+	}
+}
+
+/* iOS zooms into fields under 16px: force 16px on touch devices. */
+@media (pointer: coarse) {
+	:where(
+		input:not([type='checkbox'], [type='radio'], [type='range'], [type='file'], [type='color']),
+		select,
+		textarea,
+		.input,
+		.select,
+		.textarea
+	) {
+		font-size: 1rem !important;
+	}
+}
+
+/*
+ * Reduced motion: collapse animations and transitions. Progress indicators
+ * (.loading, .animate-spin) are essential motion and keep spinning.
+ */
+@media (prefers-reduced-motion: reduce) {
+	*:not(.loading, .animate-spin),
+	*::before,
+	*::after {
+		animation-duration: 1ms !important;
+		animation-iteration-count: 1 !important;
+		transition-duration: 1ms !important;
+		scroll-behavior: auto !important;
+	}
+	::view-transition-group(*) {
+		animation-duration: 120ms !important;
+	}
+	.skeleton {
+		animation: none !important;
+	}
+}
+
+/* Materials: translucent blurred surfaces with solid fallbacks. */
+@utility material-chrome {
+	/* sidebar, toolbars, tab bar */
+	background: var(--material-chrome);
+	backdrop-filter: saturate(180%) blur(20px);
+	-webkit-backdrop-filter: saturate(180%) blur(20px);
+}
+
+@utility material-thick {
+	/* menus, popovers, toasts, mini player, sheets on mobile */
+	background: var(--material-thick);
+	backdrop-filter: saturate(180%) blur(30px);
+	-webkit-backdrop-filter: saturate(180%) blur(30px);
+}
+
+@utility material-artwork {
+	/* controls floating over artwork (hover play button, hero chips) */
+	background: rgb(0 0 0 / 0.38);
+	color: #fff;
+	backdrop-filter: blur(12px) saturate(160%);
+	-webkit-backdrop-filter: blur(12px) saturate(160%);
+}
+
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+	.material-chrome,
+	.material-thick {
+		background: var(--material-fallback);
+	}
+	.material-artwork {
+		background: rgb(0 0 0 / 0.62);
+	}
+}
+
+/* data-reduce-transparency on <html> is the in-app override (Settings > Appearance). */
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+	.material-chrome,
+	.material-thick {
+		background: var(--material-fallback);
+		backdrop-filter: none;
+		-webkit-backdrop-filter: none;
+	}
+	.material-artwork {
+		background: rgb(0 0 0 / 0.72);
+		backdrop-filter: none;
+		-webkit-backdrop-filter: none;
+	}
+}
+
+[data-reduce-transparency] .material-chrome,
+[data-reduce-transparency] .material-thick {
+	background: var(--material-fallback);
+	backdrop-filter: none;
+	-webkit-backdrop-filter: none;
+}
+
+[data-reduce-transparency] .material-artwork {
+	background: rgb(0 0 0 / 0.72);
+	backdrop-filter: none;
+	-webkit-backdrop-filter: none;
+}
+
+/*
+ * Page scrolling with classic scrollbars (macOS with a mouse, Windows, Linux).
+ * Without a reserved gutter, a page whose content is about one screen tall
+ * flips the scrollbar on and off: the width changes, text re-wraps, the height
+ * changes and the scrollbar flips again. In Safari that showed as stutter,
+ * overshoot at the edges and a top or bottom that could not be reached.
+ * Reserving the gutter keeps the width constant. Overlay scrollbars
+ * (trackpads, phones) take no space, so nothing changes there.
+ *
+ * Never set overscroll-behavior (any axis, any value but auto) on the root.
+ * WebKit then cannot wheel-scroll the page at all: its default wheel handler
+ * (EventHandler::handleWheelEventInAppropriateEnclosingBox) walks the
+ * containing blocks up to the RenderView, and the root element always has a
+ * layer with a ScrollableArea (RenderBox::requiresLayerWithScrollableArea).
+ * That area cannot scroll, so overscroll-behavior-y zeroes the delta
+ * (deltaForPropagation), shouldBlockScrollPropagation answers true, the
+ * event is marked handled and the frame view never scrolls. The page stays
+ * at the top. src/lib/styles/root-scroll.test.ts guards this.
+ */
+:root {
+	scrollbar-gutter: stable;
+}

@@ -1,0 +1,547 @@
+# 02. Front end
+
+Read `README.md` and `01-ARCHITECTURE.md` section 7 first.
+
+## 1. Stack
+
+Use the same major versions as the prior app `package.json` at `2a89ae9`, so components and tests
+port with little change: Svelte 5 (runes), TypeScript 6, Vite 8, Tailwind CSS 4, Vitest 5,
+`@testing-library/svelte`, `@lucide/svelte`, pnpm workspaces. The shell additionally uses
+SvelteKit 3.
+
+- Shell: `@sveltejs/adapter-static` with `fallback: 'index.html'`, `ssr = false`,
+  `prerender = false`, `precompress: true`.
+- Module web packages: plain Vite library builds (no SvelteKit), one ES module entry.
+- Allowed runtime dependencies: `@lucide/svelte`, `uplot` (lazy loaded, analytics pages only).
+  Nothing else. No daisyUI, no component library, no animation library, no state library.
+- One self-hosted variable display font (keep Jost Variable from the prior app `fonts.css`) and
+  the system UI stack for text. `font-variant-numeric: tabular-nums` on every changing number.
+
+## 2. Packages and how module UI is loaded
+
+**The shell contains no module UI.** A module's pages and widgets ship inside its pack and
+are fetched from `/m/<id>/<version>/` only after the module is installed (README decision D3).
+
+```
+web/
+  shell/                       SvelteKit app, embedded in the host
+    src/
+      lib/api/                 client.ts, events.ts, live.svelte.ts, generated/ (ts-rs, do not edit)
+      lib/shell/               AppShell, SpaceRail, SectionTabs, ViewTabs, ModuleHost, CommandPalette,
+                               nav.svelte.ts, transitions.ts, module-loader.ts, host-object.ts
+      lib/styles/              tokens.css, themes.css, base.css, motion.css, navigation.css
+      routes/
+        (auth)/login  (auth)/setup
+        (app)/+layout.svelte   the shell chrome
+        (app)/settings/...     host pages: Modules, Connections, Users, Appearance, About
+        (app)/activity/
+        (app)/[...path]/+page.svelte    ModuleHost: every other URL is rendered by a module
+    e2e/  perf/
+  packages/
+    ui/                        @platform/ui: the component library (section 7), charts, motion, format
+    sdk/                       @platform/web-sdk: types and helpers for module packages
+modules/<id>/web/              one package per module
+  package.json  vite.config.ts
+  src/
+    entry.ts                   the module's exports (below)
+    api.ts                     typed calls to /api/m/<id>/...
+    pages/  widgets/  components/
+    strings.ts
+    mocks/                     fixture-backed handlers for tests and standalone dev
+```
+
+### 2.1 The module entry contract (`web_api` 1.x)
+
+```ts
+// @platform/web-sdk
+export interface ModuleEntry {
+	webApi: 1;
+	pages: Record<string, PageLoader>; // key = RouteSpec.page from the manifest
+	widgets: Record<string, WidgetLoader>; // key = widget id after the dot, e.g. "cpu"
+	actions?: PaletteAction[]; // command palette entries
+}
+export type PageLoader = () => Promise<Mountable<PageProps>>;
+export type WidgetLoader = () => Promise<Mountable<WidgetProps>>;
+export interface Mountable<P> {
+	mount(target: HTMLElement, props: P): { update(props: P): void; destroy(): void };
+}
+export interface PageProps {
+	params: Record<string, string>;
+	query: URLSearchParams;
+	view: string | null;
+}
+export interface WidgetProps {
+	size: 'S' | 'M' | 'L' | 'XL';
+	config: unknown;
+}
+```
+
+`@platform/web-sdk` exports `definePage(Component)` and `defineWidget(Component)`, which wrap a
+Svelte component with Svelte's `mount` and `unmount` into a `Mountable`. A module's `entry.ts`
+is a list of lazy imports:
+
+```ts
+import type { ModuleEntry } from '@platform/web-sdk';
+export default {
+	webApi: 1,
+	pages: {
+		containers: () => import('./pages/ContainersPage.svelte').then((m) => definePage(m.default)),
+		detail: () => import('./pages/ContainerPage.svelte').then((m) => definePage(m.default))
+	},
+	widgets: {
+		summary: () => import('./widgets/Summary.svelte').then((m) => defineWidget(m.default))
+	}
+} satisfies ModuleEntry;
+```
+
+Build rules for a module package (shared `vite.module.ts` preset in `@platform/web-sdk`):
+
+- Output: `entry.js` (stable name), hashed chunks and one `style.css` under `assets/`.
+- **Each module bundles its own copy of the Svelte runtime and of the `@platform/ui` components
+  it uses.** Nothing is shared with the shell at the JavaScript module level. This costs some
+  bytes per module and removes any version coupling: a module built last year keeps working.
+- The only shared surfaces are (a) the CSS custom properties in section 5 and (b) the host
+  object below. Both are versioned as `web_api`.
+- Tailwind in a module package emits utilities only (no preflight, no theme variables: those
+  come from the shell). Class names are not prefixed; they are the same utilities.
+
+### 2.2 The host object
+
+The shell sets `window.__platform` before any module loads. `@platform/web-sdk` re-exports it with
+types, so module code writes `import { api, live, toast } from '@platform/web-sdk'`.
+
+| Member                        | Purpose                                                                     |
+| ----------------------------- | --------------------------------------------------------------------------- |
+| `webApi`                      | `{ major: 1, minor: n }`                                                    |
+| `api(path, init)`             | The shell's fetch client (section 3.1)                                      |
+| `live(key, fetcher, opts)`    | The shared live-query cache (section 3.2), returned as a subscribable store |
+| `events.on(topic, fn)`        | The single shared event stream (section 3.3)                                |
+| `nav.go(path)`, `nav.current` | Navigation through the shell router, so transitions apply                   |
+| `user`, `can(role)`           | Current user and role check                                                 |
+| `toast`, `confirm`, `sheet`   | Shell overlays, so stacking and focus are managed in one place              |
+| `beacon(el)`, `land`          | The two signature gestures (section 6.4)                                    |
+| `prefs`                       | Theme, density, reduced motion, time format                                 |
+
+A module never opens its own `EventSource`, never calls `fetch` directly and never touches
+`history`. An ESLint preset in `@platform/web-sdk` enforces this.
+
+### 2.3 `ModuleHost` (the catch-all route)
+
+1. Match the URL against every installed module's `RouteSpec.pattern` from the manifest
+   (longest match wins). No match: the shell's 404 page.
+2. Module not running: show the "Module unavailable" state with its health message.
+3. `module-loader.ts`: `import('/m/<id>/<version>/entry.js')` (cached per version), inject
+   `<link rel="stylesheet" href="/m/<id>/<version>/assets/style.css">` once, check `webApi`.
+4. Call `entry.pages[page]()` then `mount(target, props)`. On URL changes within the same page
+   call `update(props)`. On leaving call `destroy()`.
+5. Errors from load or mount render the shell's error state with a retry. A module bundle can
+   never blank the shell.
+
+Preloading: on hover or touchstart of a nav link the shell adds `<link rel="modulepreload">`
+for that module's entry and calls the page loader. When idle it preloads the entries of the
+other sections in the current space. Because `mount` is synchronous once the page chunk is
+loaded, the mount happens inside the view transition callback (section 6.2).
+
+When a module is disabled, the shell drops it from the nav on the `shell.manifest` event,
+removes its stylesheet link, clears its loader cache and its live-query entries.
+
+### 2.4 Standalone module development
+
+`pnpm -C modules/<id>/web dev` runs a small harness from `@platform/web-sdk/dev`: the real
+shell styles, a fake host object, and the module's `mocks/` handlers serving the shared
+`fixtures/`. Pages and widgets can be built and tested without the host or any other module.
+
+## 3. Data layer
+
+All of this lives in the shell and is reached by modules through the host object.
+
+### 3.1 Client
+
+`lib/api/client.ts`: one `api<T>(path, init?)` function. It prefixes `/api`, sends
+`X-PF-Request: 1` on non-GET, parses the error envelope into `ApiError { status, code, message }`,
+and redirects to `/login` on 401. Each module's `api.ts` wraps it with typed functions that
+use the module's generated types (`cargo xtask gen-types` writes them to
+`modules/<id>/web/src/generated/`).
+
+### 3.2 Live queries
+
+`lib/api/live.svelte.ts` exports `live<T>(key, fetcher, { topic })`:
+
+- Returns an object `{ data, updatedAt, stale, error, loading, refresh() }` exposed to modules
+  as a store contract (`subscribe`), so it works across separately bundled Svelte runtimes.
+  `@platform/web-sdk` wraps it back into runes for module code.
+- Results are cached in a `Map` by `key`. A second page that asks for the same key renders the
+  cached value in the same frame and revalidates in the background.
+- When `topic` is set, the query subscribes through `events.ts`. An event whose payload is the
+  full snapshot replaces `data`. An event without data triggers `refresh()`.
+- Entries with no subscriber are dropped after 5 minutes. Keys are namespaced by module id.
+
+This is what makes section switches instant: a page shows its last known data immediately.
+The prior app could not cache this way because it had no change signal (`design-assets/NAVIGATION.md`,
+"Not done"). The event hub provides one.
+
+### 3.3 Event stream
+
+`lib/api/events.ts` owns one `EventSource`. It tracks the set of wanted topics. When the set
+changes it reconnects with the new `?topics=` list, debounced by 150 ms. On `open` after a
+reconnect and on `resync` it calls `refresh()` on every active live query. On error it backs
+off 1s, 2s, 5s, 10s. When the tab is hidden for more than 60s it closes the stream and
+reopens on focus. Updates are coalesced into one delivery per animation frame per topic.
+
+### 3.4 Mocks
+
+`pnpm -C web/shell dev:mock` runs the shell without a backend against a fake manifest.
+Module packages use their own harness (section 2.4). Vitest uses the same mock handlers and
+the shared `fixtures/` files, so front-end and back-end tests agree.
+
+## 4. Navigation
+
+### 4.1 Model
+
+Three levels, all generated from `GET /api/shell/manifest`.
+
+| Level       | Desktop (1024px and up)                             | Tablet (640 to 1023px)     | Phone (under 640px)                   |
+| ----------- | --------------------------------------------------- | -------------------------- | ------------------------------------- |
+| 1. Spaces   | Left rail, 64px, icon over a small label            | Left rail, 56px, icons     | Bottom bar, up to 5 items             |
+| 2. Sections | Tab row under the top bar, with sliding ink         | Same, scrolls sideways     | Scrolling tab row under the title     |
+| 3. Views    | Segmented control in the page header, right aligned | Segmented, below the title | Segmented, full width, below the tabs |
+
+Layout (desktop):
+
+```
++------+--------------------------------------------------------------+
+| logo |  Server                              [search]  [bell] [user] |
++------+--------------------------------------------------------------+
+| Home |  Overview   Array   Docker(3)   VMs   Shares                 |
+| Srvr |  --------           ======                                   |
+| Media+--------------------------------------------------------------+
+| Tools|  Docker                                  [Running|All|Stats] |
+|      |                                                              |
+|  ..  |  page content                                                |
+| Act  |                                                              |
+| Set  |                                                              |
++------+--------------------------------------------------------------+
+```
+
+### 4.2 Rules
+
+- **Spaces** come from the manifest's `spaces`, ordered by `order`. A space with no visible
+  section is not shown. Activity and Settings are pinned at the bottom of the rail and are not
+  spaces.
+- **Space overflow.** The rail shows at most 7 spaces, the phone bar 4 plus "More". Extra
+  spaces go into a "More" popover (rail) or sheet (phone). The user can reorder and pin spaces
+  in Settings, Appearance. Order is saved in `user.prefs.nav`.
+- **Clicking a space** goes to the last section the user visited in that space
+  (`sessionStorage`), or the first section.
+- **Sections** come from `nav` entries with that space, ordered by `order`. When they do not
+  fit, the row scrolls and fades at the edges. No second row, no dropdown.
+- **Views** come from the entry's `views`. A view is a real URL
+  (`/media/downloads/usenet`), so it is linkable and the back button works.
+- **Selection is immediate.** The active state follows the navigation target, not the loaded
+  page: read `navigating.to` so the rail and the tab ink move on the next frame after a click.
+  Port the prior app's `shell/nav-url.svelte.ts`.
+- **Badges.** An entry with `badge_topic` shows a count pill or a tone dot from the latest
+  event payload `{ count?: number, tone: 'neutral'|'info'|'warn'|'error' }`. The space icon
+  shows a dot with the worst tone among its sections. Badges change with a 160 ms cross-fade
+  and do not pulse.
+- **Health.** A module whose health is `degraded` or `down` adds a warn or error dot to its
+  sections. Hovering shows the message.
+- **Keyboard.** `g` then `h/s/m/t` switches space. `[` and `]` move between sections.
+  `1` to `9` select a view. `Cmd/Ctrl+K` opens the command palette. Arrow keys move within the
+  rail and tab rows (roving tabindex). All of it is listed in a `?` help sheet.
+- **Command palette.** Indexes every nav entry and view, every module's declared actions
+  (the entry's `actions`), containers, arr instances and links. Fuzzy
+  match, recent items first, runs entirely on the client.
+- **Accessibility.** The rail is `<nav aria-label="Spaces">`, the tab row is
+  `<nav aria-label="Sections">` with `aria-current="page"` (these are links, not ARIA tabs).
+  Views use the same pattern. Focus moves to the page `<h1>` after navigation. A skip link
+  targets `<main>`.
+
+### 4.3 Near-term map
+
+| Space   | Section        | Path               | Module                          | Views                                                               |
+| ------- | -------------- | ------------------ | ------------------------------- | ------------------------------------------------------------------- |
+| Home    | Dashboard      | `/`                | `dashboard`                     | none                                                                |
+| Server  | Overview       | `/server`          | `system`                        | none                                                                |
+| Server  | Array          | `/server/array`    | `unraid`                        | Disks, Pools, Parity                                                |
+| Server  | Shares         | `/server/shares`   | `unraid`                        | none                                                                |
+| Server  | Docker         | `/server/docker`   | `docker`                        | Containers, Stats                                                   |
+| Server  | VMs            | `/server/vms`      | `unraid`                        | none                                                                |
+| Server  | Alerts         | `/server/alerts`   | `unraid`                        | none                                                                |
+| Media   | Plex           | `/media/plex`      | `plex`                          | Now Playing, History, Users, Libraries, Quality                     |
+| Media   | Downloads      | `/media/downloads` | `downloads`                     | Overview, Usenet, Torrents, History                                 |
+| Media   | Library        | `/media/library`   | `arr`                           | Queue, Calendar, Missing, History, Stats                            |
+| Media   | Indexers       | `/media/indexers`  | `arr`                           | none (only when a Prowlarr connection exists)                       |
+| Media   | Subtitles      | `/media/subtitles` | `subtitles`                     | Wanted, Library, History, Providers, Profiles                       |
+| Media   | Audio          | `/media/audio`     | `audio-tracks`                  | Wanted, History, Profiles                                           |
+| Tools   | Flows          | `/tools/flows`     | `convert` (see `05-CONVERT.md`) | Overview, Files, Flows, Libraries, Scripts, Workers, Reports, Trash |
+| Tools   | Apps           | `/tools/apps`      | `links`                         | none                                                                |
+| Tools   | Share          | `/tools/share`     | `share`                         | Share, Active, History                                              |
+| Private | (locked space) | `/private`         | `private`                       | Browse, Library, Performers, Studios, Downloads, Stats              |
+
+Each row and each view is delivered by the pack named in `03-MODULES.md`, "Pack decomposition". A view whose pack is not enabled is simply absent from the tab row. A `view` pack is a web bundle only and loads exactly like a service module's bundle (section 2); it reads data through `/api/cap/<capability>/...` instead of `/api/m/<id>/...`.
+
+## 5. Design tokens
+
+Dark is the default and the reference. Light is supported from the same tokens. Colours are
+OKLCH. Tailwind 4 `@theme` exposes them as utilities.
+
+### 5.1 Colour
+
+```css
+/* styles/themes.css: dark (default) */
+:root,
+:root[data-theme='dark'] {
+	--bg-0: oklch(0.155 0.012 250); /* app background */
+	--bg-1: oklch(0.195 0.013 250); /* cards, rail */
+	--bg-2: oklch(0.235 0.014 250); /* raised: popovers, hovered cards */
+	--bg-3: oklch(0.285 0.015 250); /* pressed, selected rows */
+	--line-1: oklch(1 0 0 / 0.07); /* hairlines */
+	--line-2: oklch(1 0 0 / 0.12); /* control borders */
+	--text-1: oklch(0.965 0.004 250);
+	--text-2: oklch(0.76 0.01 250);
+	--text-3: oklch(0.6 0.012 250);
+	--ok: oklch(0.78 0.15 155);
+	--warn: oklch(0.83 0.15 85);
+	--error: oklch(0.68 0.2 25);
+	--info: oklch(0.76 0.12 240);
+	--accent-brass: oklch(0.82 0.12 82);
+	--accent-teal: oklch(0.8 0.11 195);
+	--accent-coral: oklch(0.74 0.15 32);
+	--accent-violet: oklch(0.74 0.13 295);
+	--accent: var(--accent-brass); /* overridden per space, below */
+	--accent-soft: color-mix(in oklch, var(--accent) 16%, transparent);
+	--on-accent: oklch(0.18 0.02 250);
+}
+:root[data-space='server'] {
+	--accent: var(--accent-teal);
+}
+:root[data-space='media'] {
+	--accent: var(--accent-coral);
+}
+:root[data-space='tools'] {
+	--accent: var(--accent-violet);
+}
+
+:root[data-theme='light'] {
+	--bg-0: oklch(0.975 0.004 250);
+	--bg-1: oklch(1 0 0);
+	--bg-2: oklch(0.985 0.003 250);
+	--bg-3: oklch(0.94 0.006 250);
+	--line-1: oklch(0 0 0 / 0.07);
+	--line-2: oklch(0 0 0 / 0.14);
+	--text-1: oklch(0.2 0.015 250);
+	--text-2: oklch(0.42 0.015 250);
+	--text-3: oklch(0.55 0.012 250);
+	--ok: oklch(0.52 0.14 155);
+	--warn: oklch(0.58 0.13 75);
+	--error: oklch(0.52 0.2 27);
+	--info: oklch(0.5 0.14 245);
+	--accent-brass: oklch(0.56 0.11 75);
+	--accent-teal: oklch(0.5 0.1 200);
+	--accent-coral: oklch(0.55 0.17 32);
+	--accent-violet: oklch(0.5 0.16 295);
+	--on-accent: oklch(0.99 0 0);
+}
+```
+
+Rules:
+
+- `data-space` is set on `<html>` from the navigation target, so the accent changes with the
+  space. The accent is used for: the active rail item, the tab ink, primary buttons, focus
+  rings, chart series 1, and the beacon tint. Nowhere else. Surfaces stay neutral.
+- Status colours mean status only. Never use `--ok` as decoration.
+- Chart palette: series 1 is `--accent`; series 2 to 6 are the other accents then `--info`
+  and `--text-3`. Port the prior app's `src/lib/styles/contrast.test.ts` and extend it: every text
+  colour on every background it is used on meets WCAG AA (4.5:1 body, 3:1 large and UI) in
+  both themes. These values are a starting point; if the test fails, adjust lightness only and
+  keep hue and chroma.
+- Elevation is tonal, not shadow-heavy: a higher surface is a lighter `--bg-n` plus a
+  `--line-1` border. One shadow token for floating layers:
+  `--shadow-float: 0 8px 30px oklch(0 0 0 / 0.35), 0 0 0 1px var(--line-1)`.
+- Media detail pages may set `--ambient` from artwork (later modules). The shell reserves the
+  variable and a 20% blended header background for it.
+
+### 5.2 Type, space, shape
+
+- Type scale: port the `@theme` block of the prior app `src/lib/styles/tokens.css` unchanged
+  (hero, large-title, display, title-1 to 3, headline, body, callout, and below). Add
+  `--text-metric: 2rem / 2.25rem, 600, tabular-nums, -0.02em` for the big number in a stat
+  tile, and `--text-metric-s: 1.25rem / 1.5rem`.
+- Spacing: 4px base. Page gutter 24px desktop, 16px phone. Card padding 16px. Grid gap 16px
+  desktop, 12px phone.
+- Radius: `--radius-s: 6px` (chips, inputs), `--radius-m: 10px` (buttons, rows),
+  `--radius-l: 14px` (cards), `--radius-xl: 20px` (sheets, dialogs).
+- Hit targets at least 40px on pointer devices and 44px on touch.
+- Density: tables use 40px rows by default and 32px in "compact" (a user preference).
+
+## 6. Motion
+
+### 6.1 Carried over from the prior motion system (unchanged rules)
+
+Read `design-assets/motion-plan.md` sections A2 to A4 and open `design-assets/motion-mock.html`.
+
+1. Hard loads are still. Nothing animates on the first document render.
+2. Nothing loops. Every animation runs once and ends. Progress is shown by real movement.
+3. One sequence at a time. A transition plus one staggered group, finished within 600 ms.
+4. Only `transform` and `opacity` animate. Never layout properties.
+5. `prefers-reduced-motion: reduce` collapses everything to an instant state change or a
+   120 ms opacity fade. A test asserts no transform animation is registered in that mode.
+
+Tokens (port `--duration-*`, `--ease-*`, `--shift-*`, the two `linear()` springs, and
+`stagger()` from the prior app; values are in `motion-plan.md` section A3):
+
+| Token                   | Value | Use here                                      |
+| ----------------------- | ----- | --------------------------------------------- |
+| `--duration-instant`    | 100ms | Press                                         |
+| `--duration-fast`       | 160ms | Hover, colour, badge change, anything leaving |
+| `--duration-base`       | 240ms | Landing, tab ink, dialog entrance             |
+| `--duration-slow`       | 360ms | Sheets, space change, gauge settle            |
+| `--duration-deliberate` | 500ms | Shared-element morph, ticker, chart draw      |
+| `--duration-sweep`      | 700ms | Beacon                                        |
+| `--shift-s`             | 8px   | Landing rise, drill in and out                |
+| `--shift-m`             | 16px  | Section change, horizontal                    |
+| `--depth-scale` (new)   | 0.985 | Space change: old page recedes                |
+
+### 6.2 New: a spatial grammar tied to the navigation level
+
+The kind of movement tells the user which level changed. Implemented with the View
+Transitions API in `lib/shell/transitions.ts` in the shell: SvelteKit `onNavigate` classifies the
+navigation, sets `document.documentElement.dataset.nav`, and starts
+`document.startViewTransition`. CSS in `styles/navigation.css` picks the animation.
+
+| Navigation                           | `data-nav`     | Old page                                       | New page                                      |
+| ------------------------------------ | -------------- | ---------------------------------------------- | --------------------------------------------- |
+| Space to space                       | `space`        | fades out and scales to `--depth-scale`, 160ms | fades in and scales from 1.015 to 1, 360ms    |
+| Section to a section further right   | `section-next` | fades out, moves left `--shift-m`, 160ms       | fades in from right `--shift-m`, 240ms        |
+| Section to a section further left    | `section-prev` | mirror of the above                            | mirror                                        |
+| View to view                         | `view`         | cross-fade only, 160ms                         | cross-fade, content below the header only     |
+| List to detail                       | `drill`        | fades out, 160ms                               | rises `--shift-s`, 240ms, plus shared element |
+| Back to the list                     | `return`       | fades down `--shift-s`, 160ms                  | fades in, shared element returns              |
+| First load, same URL, reduced motion | (none)         | no transition                                  | no transition                                 |
+
+Details:
+
+- `view-transition-name` assignments: `rail` on the space rail, `topbar` on the top bar,
+  `tabs` on the section tab row, `page` on `<main>`. Rail, top bar and tabs get
+  `animation: none` so the chrome never cross-fades or moves; only `page` animates.
+- **Tab ink.** The active section's underline is one element with
+  `view-transition-name: tab-ink`. The browser morphs it between positions (240 ms,
+  `--ease-spring-snappy`). The same for the rail's active pill (`rail-ink`) and the view
+  segmented control (`view-ink`). Outside a view transition (keyboard focus moves, resize) it
+  is positioned with a CSS transform transition.
+- **Heavy pages.** The prior app measured that snapshotting a large grid delays content by 0.3 to
+  0.7 s on a slow CPU (`design-assets/NAVIGATION.md`). Keep that lesson: a page that sets
+  `data-heavy` on its root (long tables, big grids) is excluded from the view transition and
+  uses the skeleton layer instead (port `route-skeleton.ts` and its timing: selection next
+  frame, skeleton at 100 ms, progress bar at 150 ms).
+- A navigation that completes from the live-query cache in under 100 ms shows no skeleton
+  and no progress bar.
+
+### 6.3 New: telemetry motion
+
+Used by Server and analytics pages. Each runs once per data change.
+
+| Primitive     | File                  | Behaviour                                                                                                                                                                                     |
+| ------------- | --------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Ticker        | `motion/ticker.ts`    | A number animates from its old to its new value over 400 ms with `ease-standard`, using `requestAnimationFrame` and formatted text. Skipped if the tab is hidden or the change is under 0.5%. |
+| Gauge         | `ui/charts/Gauge`     | An SVG arc. The value changes through `stroke-dashoffset` with the gentle spring, 360 ms. Colour steps at thresholds (ok, warn, error) with a 160 ms fade.                                    |
+| Sparkline     | `ui/charts/Sparkline` | New points shift the path left with one `transform` transition equal to the sample interval, so the line appears to flow without a loop.                                                      |
+| Chart draw    | `ui/charts/*`         | On Landing only, an area or line chart reveals left to right with a `clip-path` inset over 500 ms. Never on data refresh.                                                                     |
+| Status change | `ui/StatusDot`        | Colour cross-fades in 160 ms. A change to error adds one 500 ms ring "ping" (the `ping`), once.                                                                                               |
+| Row change    | `ui/DataTable`        | A row whose key cell changed gets a 700 ms background tint that fades out (the Beacon colour at 12%). New rows Land. Removed rows fade in 160 ms.                                             |
+
+### 6.4 Landing and Beacon in this app
+
+- Landing (`motion/arrival.ts`, port of the platform arrival window): after a client navigation,
+  for 600 ms, elements with `use:land` rise 8px and fade in, 30 ms apart, capped at 8 items.
+  On the dashboard the widgets Land in reading order.
+- Beacon (`motion/beacon.ts`): one light band crosses the element in 700 ms and a check mark
+  pops in. Used for: a connection test passing, a conversion job finishing, a container
+  reaching "running" after a start, a download completing in a visible list, setup complete.
+  Nothing else celebrates.
+
+## 7. Component library (`@platform/ui`)
+
+Every component: typed props, tokens only (no raw colours), keyboard support, visible focus
+ring, both themes, a Vitest test, and an entry on the gallery page `/settings/dev/gallery`
+(dev builds only) that shows all states. The gallery is the visual regression target for
+Playwright screenshots.
+
+| Group       | Components                                                                                                                                                             |
+| ----------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Layout      | `Page` (title, subtitle, actions, view tabs slot), `Card`, `Section`, `Grid`, `Stack`, `Divider`, `Toolbar`                                                            |
+| Actions     | `Button` (primary, secondary, ghost, danger; sizes s, m), `IconButton`, `Menu`, `SegmentedControl`, `Toggle`, `ConfirmDialog` (types the target name for danger)       |
+| Inputs      | `TextField`, `SecretField` (write-only, shows "Saved"), `Select`, `Checkbox`, `Slider`, `PathPicker`, `DurationField`, `SearchField`, `Form` (from `SettingSpec`)      |
+| Display     | `StatTile`, `StatusDot`, `Badge`, `Chip`, `Meter`, `ProgressBar` (transform based), `KeyValue`, `Avatar`, `Icon`, `Tooltip`, `Timestamp`, `Bytes`, `Rate`              |
+| Data        | `DataTable` (virtualized above 200 rows, sortable, sticky header, column visibility, row actions, compact mode), `EmptyState`, `ErrorState`, `StaleBanner`, `Skeleton` |
+| Overlays    | `Dialog`, `Sheet` (bottom on phone, side on desktop), `Popover`, `Toast`, `CommandPalette`                                                                             |
+| Charts      | `Sparkline`, `AreaChart`, `BarList`, `Donut`, `Gauge`, `Heatmap` (calendar), `TimeSeries` (uPlot, zoom and range select)                                               |
+| Shell       | `SpaceRail`, `SectionTabs`, `ViewTabs`, `TopBar`, `NotificationBell`, `UserMenu`, `MobileTabBar`, `RouteSkeleton`, `NavigationProgress`                                |
+| Connections | `ConnectionList`, `ConnectionForm` (generic, from `ConnectionKind`), `TestButton` (Beacon on success)                                                                  |
+
+Every data view handles five states explicitly: loading (skeleton shaped like the content),
+empty (what it is and how to set it up), error (message and retry), stale (banner with the
+age, data still shown), and ready.
+
+Chart rules: load the `dataviz` guidance before building charts. Axis labels use `--text-3`,
+grid lines `--line-1`, no chart borders, values in tooltips use the formatters in
+`@platform/ui/format`, and every chart has a text alternative (`aria-label` with the headline value).
+
+## 8. Dashboard
+
+- A 12 column grid on desktop, 6 on tablet, 2 on phone. Widget sizes: S 3x2, M 6x2, L 6x4,
+  XL 12x4 (columns by rows, row height 88px). On narrower grids sizes clamp to the grid width.
+- Layout is an ordered list `[ { widget_id, size, config } ]` saved per user through
+  `PUT /api/m/dashboard/layout`. CSS grid with `grid-auto-flow: dense` places items.
+- Edit mode: add from a gallery sheet grouped by module, remove, resize through a size menu,
+  reorder by drag (pointer events with a transform-based placeholder) and by keyboard (move
+  earlier, move later buttons). A widget of a disabled module is hidden, not deleted.
+- A widget is a Svelte component in `modules/<id>/web/src/widgets/`, exported through the
+  module entry (section 2.1) and mounted by the dashboard with props `{ size, config }`. It
+  uses `live()` for data. It must render in all sizes it declares, show
+  its own skeleton, and never throw: the host wraps each widget in an error boundary that
+  shows a small error tile.
+- First run seeds a default layout from the enabled modules' widgets.
+
+## 9. Front-end performance budgets
+
+Measured by `web/perf/*.spec.ts` with Playwright against `pf-dev --all --seed`, Chrome,
+1280x800, 4x CPU throttle. Run in CI (`just e2e`).
+
+| Budget                                                                              | Limit            |
+| ----------------------------------------------------------------------------------- | ---------------- |
+| Shell JavaScript (entry plus root layout), gzip                                     | 110 KB           |
+| A module's `entry.js` plus its first page chunk, gzip (includes its Svelte runtime) | 90 KB            |
+| Module UI code present in the shell bundle                                          | none             |
+| Any route chunk, gzip (uPlot counts on pages that use it)                           | 70 KB            |
+| CSS total, gzip                                                                     | 30 KB            |
+| Largest Contentful Paint, cold load of `/`, local network                           | 1200 ms          |
+| Click on a space or section to selection change                                     | next frame       |
+| Click to content for a section with cached data                                     | 100 ms           |
+| Click to content for a section without cached data                                  | 400 ms           |
+| Long tasks during a navigation                                                      | none over 100 ms |
+| Dropped frames during any transition (4x throttle)                                  | under 10%        |
+| Dashboard with 16 widgets: scripting time per SSE tick                              | 8 ms             |
+| Idle tab CPU (events arriving, nothing changing on screen)                          | near zero        |
+
+Techniques that are required, not optional:
+
+- Preload route code on hover and touchstart (`data-sveltekit-preload-code="hover"`), and
+  preload every section of the current space when idle.
+- Virtualize any list that can exceed 200 rows.
+- Coalesce SSE updates into one render per animation frame (`events.ts` batches by topic).
+- Do not render charts that are off screen (`IntersectionObserver`).
+- `content-visibility: auto` on dashboard widgets and long sections.
+- Images (container icons, posters): fixed dimensions, `loading="lazy"`, `decoding="async"`.
+  Proxied and cached by the server at `/api/shell/img?url=` with a size cap and an allow list
+  of connection hosts.
+- A service worker caches the shell and immutable assets (port the prior app's `src/lib/pwa`). The
+  app is installable and opens instantly on repeat visits.
+
+## 10. Internationalization and text
+
+English only for now. Keep all user-facing strings in each package's `strings.ts` (a plain
+object) so a later move to Paraglide is mechanical. Use sentence case. Numbers, bytes, rates,
+durations and dates go through `@platform/ui/format` and respect the browser locale and a 12/24 hour
+preference.

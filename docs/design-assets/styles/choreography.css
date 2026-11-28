@@ -1,0 +1,95 @@
+/*
+ * the platform choreography (design-assets/MOTION.md, design-assets/motion-plan.md).
+ * Beacon: one band of light crosses an element once to mark success.
+ * pop-in and ping are its companions and only run while the beacon is on,
+ * so nothing here ever plays on a hard load or under reduced motion.
+ * Trigger with the `beacon` action in src/lib/beacon.ts.
+ */
+.beacon {
+	position: relative;
+	overflow: hidden;
+}
+.beacon::after {
+	content: '';
+	position: absolute;
+	inset: 0;
+	pointer-events: none;
+	opacity: 0;
+	transform: translateX(-100%);
+	background: linear-gradient(
+		105deg,
+		transparent 35%,
+		color-mix(in oklab, var(--beacon-color, var(--tint)) 30%, transparent) 50%,
+		transparent 65%
+	);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+	.beacon[data-beacon='on']::after {
+		animation: beacon-sweep var(--duration-sweep) var(--ease-standard) 1 both;
+	}
+	.beacon[data-beacon='on'] .pop-in,
+	.beacon[data-beacon='on'].pop-in {
+		animation: pop-in var(--duration-base) var(--ease-spring-snappy) backwards;
+	}
+	.beacon[data-beacon='on'] .ping::before,
+	.beacon[data-beacon='on'].ping::before {
+		animation: ping var(--duration-deliberate) var(--ease-enter) 1 both;
+	}
+}
+
+.ping {
+	position: relative;
+}
+.ping::before {
+	content: '';
+	position: absolute;
+	inset: 0;
+	border-radius: inherit;
+	pointer-events: none;
+	opacity: 0;
+	box-shadow: 0 0 0 2px var(--beacon-color, var(--tint));
+}
+
+@keyframes beacon-sweep {
+	0% {
+		opacity: 0;
+		transform: translateX(-100%);
+	}
+	15%,
+	85% {
+		opacity: 1;
+	}
+	100% {
+		opacity: 0;
+		transform: translateX(100%);
+	}
+}
+@keyframes pop-in {
+	from {
+		opacity: 0;
+		transform: scale(0.5);
+	}
+}
+@keyframes ping {
+	from {
+		opacity: 0.6;
+		transform: scale(1);
+	}
+	to {
+		opacity: 0;
+		transform: scale(1.6);
+	}
+}
+
+/*
+ * Fold, unfold and rotation (posture.svelte.ts sets data-resizing until the
+ * window settles): the layout jumps to its new shape instead of sliding
+ * there, so nothing the reader is tracking travels across the screen.
+ * Keyframe animations are left alone (a running one would restart).
+ */
+html[data-resizing] *,
+html[data-resizing] *::before,
+html[data-resizing] *::after {
+	transition: none !important;
+}

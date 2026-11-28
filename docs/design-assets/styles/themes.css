@@ -1,0 +1,202 @@
+/*
+ * The two app themes and the semantic color tokens daisyUI has no slot for.
+ *
+ * Appearance modes (see src/lib/themes.ts):
+ *   Automatic -> no data-theme attribute; arr-light by default, arr-dark under
+ *                prefers-color-scheme: dark (pure CSS, no JS listener)
+ *   Light     -> data-theme="arr-light"
+ *   Dark      -> data-theme="arr-dark"
+ *
+ * Immersive surfaces (detail hero, Now Playing) can force dark by putting
+ * data-theme="arr-dark" on their container; both daisyUI colors and the
+ * semantic tokens below follow nested data-theme attributes.
+ *
+ * Contrast ratios for every token are in design-assets/TOKENS.md.
+ */
+
+@plugin 'daisyui' {
+	themes: false;
+	logs: false;
+}
+
+@plugin 'daisyui/theme' {
+	name: 'arr-light';
+	default: true;
+	prefersdark: false;
+	color-scheme: light;
+	--color-base-100: #fcfbf8;
+	--color-base-200: #f4f2ec;
+	--color-base-300: #e8e5dc;
+	--color-base-content: #17212b;
+	--color-primary: #0a6b76;
+	--color-primary-content: #ffffff;
+	--color-secondary: #e8e5dc;
+	--color-secondary-content: #17212b;
+	--color-accent: #0a6b76;
+	--color-accent-content: #ffffff;
+	--color-neutral: #17212b;
+	--color-neutral-content: #f4f2ec;
+	--color-info: #1663c7;
+	--color-info-content: #ffffff;
+	--color-success: #17753a;
+	--color-success-content: #ffffff;
+	--color-warning: #9a4d00;
+	--color-warning-content: #ffffff;
+	--color-error: #c8102e;
+	--color-error-content: #ffffff;
+	--radius-selector: 0.375rem;
+	--radius-field: 0.5rem;
+	--radius-box: 0.75rem;
+	--size-selector: 0.25rem;
+	--size-field: 0.25rem;
+	--border: 1px;
+	--depth: 0;
+	--noise: 0;
+}
+
+@plugin 'daisyui/theme' {
+	name: 'arr-dark';
+	default: false;
+	prefersdark: true;
+	color-scheme: dark;
+	--color-base-100: #0c1116;
+	--color-base-200: #131a21;
+	--color-base-300: #1c262f;
+	--color-base-content: #eef2f4;
+	--color-primary: #0c7a85;
+	--color-primary-content: #ffffff;
+	--color-secondary: #25313b;
+	--color-secondary-content: #eef2f4;
+	--color-accent: #0c7a85;
+	--color-accent-content: #ffffff;
+	--color-neutral: #dfe6e9;
+	--color-neutral-content: #17212b;
+	--color-info: #5aa9ff;
+	--color-info-content: #000000;
+	--color-success: #30d158;
+	--color-success-content: #000000;
+	--color-warning: #ffb340;
+	--color-warning-content: #000000;
+	--color-error: #ff5a52;
+	--color-error-content: #000000;
+	--radius-selector: 0.375rem;
+	--radius-field: 0.5rem;
+	--radius-box: 0.75rem;
+	--size-selector: 0.25rem;
+	--size-field: 0.25rem;
+	--border: 1px;
+	--depth: 0;
+	--noise: 0;
+}
+
+/*
+ * Semantic tokens. Automatic mode = no data-theme attribute.
+ * An unknown data-theme value (stale client) also falls back to light here,
+ * matching daisyUI's :where(:root) default, so nothing renders unstyled.
+ */
+:root,
+[data-theme='arr-light'] {
+	--label: #17212b;
+	--label-2: #48535d;
+	--label-3: #59646d;
+	--label-4: #a7acae;
+	--tint: #0a6570;
+	--separator: rgb(40 52 62 / 0.14);
+	--separator-strong: rgb(40 52 62 / 0.29);
+	--fill-1: rgb(96 108 116 / 0.16);
+	--fill-2: rgb(96 108 116 / 0.12);
+	--fill-3: rgb(96 108 116 / 0.08);
+	--material-chrome: rgb(244 242 236 / 0.72);
+	--material-thick: rgb(252 251 248 / 0.84);
+	--material-fallback: #f4f2ec;
+	--artwork-hairline: rgb(0 0 0 / 0.1);
+	--artwork-placeholder: #e8e5dc;
+	--shadow-rgb: 16 24 32;
+}
+
+/*
+ * Dark values appear twice on purpose: CSS cannot share one block between a
+ * media query and a plain selector. Keep both blocks byte-identical;
+ * src/lib/styles/themes.test.ts diffs them.
+ */
+@media (prefers-color-scheme: dark) {
+	:root:not([data-theme]) {
+		--label: #eef2f4;
+		--label-2: #a9b5bc;
+		--label-3: #8d9ba3;
+		--label-4: #4f5b63;
+		--tint: #56d0d4;
+		--separator: rgb(214 228 236 / 0.12);
+		--separator-strong: rgb(214 228 236 / 0.24);
+		--fill-1: rgb(112 128 138 / 0.32);
+		--fill-2: rgb(112 128 138 / 0.24);
+		--fill-3: rgb(112 128 138 / 0.16);
+		--material-chrome: rgb(19 26 33 / 0.72);
+		--material-thick: rgb(30 40 49 / 0.82);
+		--material-fallback: #131a21;
+		--artwork-hairline: rgb(255 255 255 / 0.08);
+		--artwork-placeholder: #1c262f;
+		--shadow-rgb: 0 0 0;
+	}
+}
+
+[data-theme='arr-dark'] {
+	--label: #eef2f4;
+	--label-2: #a9b5bc;
+	--label-3: #8d9ba3;
+	--label-4: #4f5b63;
+	--tint: #56d0d4;
+	--separator: rgb(214 228 236 / 0.12);
+	--separator-strong: rgb(214 228 236 / 0.24);
+	--fill-1: rgb(112 128 138 / 0.32);
+	--fill-2: rgb(112 128 138 / 0.24);
+	--fill-3: rgb(112 128 138 / 0.16);
+	--material-chrome: rgb(19 26 33 / 0.72);
+	--material-thick: rgb(30 40 49 / 0.82);
+	--material-fallback: #131a21;
+	--artwork-hairline: rgb(255 255 255 / 0.08);
+	--artwork-placeholder: #1c262f;
+	--shadow-rgb: 0 0 0;
+}
+
+/* Higher-contrast variants: stronger secondary labels and separators. */
+@media (prefers-contrast: more) {
+	:root:not([data-theme='arr-dark']),
+	[data-theme='arr-light'] {
+		--label-2: #343e47;
+		--label-3: #48535d;
+		--separator: rgb(40 52 62 / 0.36);
+		--separator-strong: rgb(40 52 62 / 0.5);
+	}
+}
+
+@media (prefers-contrast: more) and (prefers-color-scheme: dark) {
+	:root:not([data-theme]) {
+		--label-2: #cdd6db;
+		--label-3: #a9b5bc;
+		--separator: rgb(214 228 236 / 0.3);
+		--separator-strong: rgb(214 228 236 / 0.45);
+	}
+}
+
+@media (prefers-contrast: more) {
+	[data-theme='arr-dark'] {
+		--label-2: #cdd6db;
+		--label-3: #a9b5bc;
+		--separator: rgb(214 228 236 / 0.3);
+		--separator-strong: rgb(214 228 236 / 0.45);
+	}
+}
+
+@theme inline {
+	--color-label: var(--label);
+	--color-label-2: var(--label-2);
+	--color-label-3: var(--label-3);
+	--color-label-4: var(--label-4);
+	--color-tint: var(--tint);
+	--color-separator: var(--separator);
+	--color-separator-strong: var(--separator-strong);
+	--color-fill-1: var(--fill-1);
+	--color-fill-2: var(--fill-2);
+	--color-fill-3: var(--fill-3);
+}

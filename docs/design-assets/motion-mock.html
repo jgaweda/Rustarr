@@ -1,0 +1,1801 @@
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+		<style>
+			body {
+				margin: 0;
+			}
+			[hidden] {
+				display: none !important;
+			}
+		</style>
+	</head>
+	<body>
+		<title>the platform Motion Mock</title>
+		<meta name="claude:viewport-fit-sides" content="cover" />
+		<link
+			rel="stylesheet"
+			href="https://fonts.googleapis.com/css2?family=Jost:wght@500;600&display=swap"
+		/>
+		<style>
+			/* Layout: app shell (sidebar, toolbar, scrolling content; tab bar on phones). One accent, artwork carries the colour. */
+			:root {
+				--b1: #fcfbf8;
+				--b2: #f4f2ec;
+				--b3: #e8e5dc;
+				--label: #17212b;
+				--label-2: #48535d;
+				--label-3: #59646d;
+				--tint: #0a6570;
+				--primary: #0a6b76;
+				--on-primary: #ffffff;
+				--sep: rgb(40 52 62 / 0.14);
+				--sep-2: rgb(40 52 62 / 0.29);
+				--fill-1: rgb(96 108 116 / 0.16);
+				--fill-2: rgb(96 108 116 / 0.12);
+				--fill-3: rgb(96 108 116 / 0.08);
+				--success: #17753a;
+				--warning: #9a4d00;
+				--error: #c8102e;
+				--shadow: 16 24 32;
+				--on-art: #f6f8f8;
+				--on-art-2: rgb(246 248 248 / 0.72);
+				--scrim: rgb(8 12 16 / 0.5);
+				--font-display: 'Jost', 'Avenir Next', 'Century Gothic', system-ui, sans-serif;
+				--font-sans:
+					-apple-system, BlinkMacSystemFont, 'Segoe UI Variable Text', 'Segoe UI', system-ui,
+					Roboto, sans-serif;
+				/* Motion tokens (design-assets/motion-plan.md A3). --slow is the mock's slow-motion multiplier. */
+				--slow: 1;
+				--d-instant: calc(100ms * var(--slow));
+				--d-fast: calc(160ms * var(--slow));
+				--d-base: calc(240ms * var(--slow));
+				--d-slow: calc(360ms * var(--slow));
+				--d-deliberate: calc(500ms * var(--slow));
+				--d-sweep: calc(700ms * var(--slow));
+				--shift-s: 8px;
+				--shift-m: 16px;
+				--ease-standard: cubic-bezier(0.2, 0, 0, 1);
+				--ease-enter: cubic-bezier(0.22, 1, 0.36, 1);
+				--ease-exit: cubic-bezier(0.4, 0, 1, 1);
+				--spring-gentle: linear(
+					0,
+					0.057,
+					0.186,
+					0.34,
+					0.492,
+					0.627,
+					0.738,
+					0.826,
+					0.891,
+					0.938,
+					0.97,
+					0.99,
+					1.002,
+					1.008,
+					1.011,
+					1.011,
+					1.01,
+					1.008,
+					1.007,
+					1.005,
+					1.004,
+					1.003,
+					1.002,
+					1.001,
+					1
+				);
+				--spring-snappy: linear(
+					0,
+					0.084,
+					0.268,
+					0.477,
+					0.666,
+					0.817,
+					0.924,
+					0.992,
+					1.029,
+					1.044,
+					1.045,
+					1.039,
+					1.03,
+					1.02,
+					1.012,
+					1.006,
+					1.002,
+					1,
+					0.998,
+					0.998,
+					0.998,
+					0.998,
+					0.999,
+					0.999,
+					1
+				);
+			}
+			@media (prefers-color-scheme: dark) {
+				:root:not([data-theme='light']) {
+					--b1: #0c1116;
+					--b2: #131a21;
+					--b3: #1c262f;
+					--label: #eef2f4;
+					--label-2: #a9b5bc;
+					--label-3: #8d9ba3;
+					--tint: #56d0d4;
+					--primary: #0c7a85;
+					--on-primary: #ffffff;
+					--sep: rgb(214 228 236 / 0.12);
+					--sep-2: rgb(214 228 236 / 0.24);
+					--fill-1: rgb(112 128 138 / 0.32);
+					--fill-2: rgb(112 128 138 / 0.24);
+					--fill-3: rgb(112 128 138 / 0.16);
+					--success: #30d158;
+					--warning: #ffb340;
+					--error: #ff5a52;
+					--shadow: 0 0 0;
+					--scrim: rgb(0 0 0 / 0.6);
+					color-scheme: dark;
+				}
+			}
+			:root[data-theme='dark'] {
+				--b1: #0c1116;
+				--b2: #131a21;
+				--b3: #1c262f;
+				--label: #eef2f4;
+				--label-2: #a9b5bc;
+				--label-3: #8d9ba3;
+				--tint: #56d0d4;
+				--primary: #0c7a85;
+				--on-primary: #ffffff;
+				--sep: rgb(214 228 236 / 0.12);
+				--sep-2: rgb(214 228 236 / 0.24);
+				--fill-1: rgb(112 128 138 / 0.32);
+				--fill-2: rgb(112 128 138 / 0.24);
+				--fill-3: rgb(112 128 138 / 0.16);
+				--success: #30d158;
+				--warning: #ffb340;
+				--error: #ff5a52;
+				--shadow: 0 0 0;
+				--scrim: rgb(0 0 0 / 0.6);
+				color-scheme: dark;
+			}
+			html,
+			body {
+				height: 100%;
+			}
+			body {
+				background: var(--b1);
+				color: var(--label);
+				font: 14px/20px var(--font-sans);
+				-webkit-font-smoothing: antialiased;
+			}
+			*,
+			*::before,
+			*::after {
+				box-sizing: border-box;
+			}
+			h1,
+			h2,
+			h3,
+			p,
+			ul,
+			ol {
+				margin: 0;
+				padding: 0;
+			}
+			ul,
+			ol {
+				list-style: none;
+			}
+			a {
+				color: inherit;
+				text-decoration: none;
+			}
+			button {
+				font: inherit;
+				color: inherit;
+				background: none;
+				border: 0;
+				padding: 0;
+				cursor: pointer;
+			}
+			:focus-visible {
+				outline: 2px solid var(--tint);
+				outline-offset: 2px;
+			}
+			svg.i {
+				width: 18px;
+				height: 18px;
+				flex: none;
+				fill: none;
+				stroke: currentColor;
+				stroke-width: 1.75;
+				stroke-linecap: round;
+				stroke-linejoin: round;
+			}
+			.num {
+				font-variant-numeric: tabular-nums;
+			}
+
+			/* Shell */
+			.shell {
+				height: 100%;
+				display: grid;
+				grid-template-columns: 232px minmax(0, 1fr);
+			}
+			.sidebar {
+				background: var(--b2);
+				border-right: 1px solid var(--sep);
+				display: flex;
+				flex-direction: column;
+				gap: 4px;
+				padding: 12px 12px 12px max(16px, env(safe-area-inset-left, 0px));
+				min-height: 0;
+				overflow-y: auto;
+				view-transition-name: shell-sidebar;
+			}
+			.brand {
+				display: flex;
+				align-items: center;
+				gap: 10px;
+				height: 40px;
+				padding: 0 6px;
+				font: 600 17px/1 var(--font-display);
+				letter-spacing: 0.01em;
+			}
+			.brand svg {
+				width: 24px;
+				height: 24px;
+				border-radius: 6px;
+			}
+			.nav-h {
+				padding: 14px 8px 4px;
+				font-size: 11px;
+				font-weight: 500;
+				letter-spacing: 0.01em;
+				color: var(--label-3);
+			}
+			.nav a {
+				display: flex;
+				align-items: center;
+				gap: 10px;
+				min-height: 34px;
+				padding: 0 8px;
+				border-radius: 8px;
+				color: var(--label);
+				transition: background-color var(--d-fast) var(--ease-standard);
+			}
+			.nav a:hover {
+				background: var(--fill-3);
+			}
+			.nav a svg {
+				color: var(--label-2);
+				transition: transform var(--d-instant) var(--ease-standard);
+			}
+			.nav a:active svg {
+				transform: scale(0.85);
+			}
+			.nav a[aria-current='page'] {
+				background: var(--fill-2);
+				font-weight: 600;
+			}
+			.nav a[aria-current='page'] svg {
+				color: var(--tint);
+			}
+			.content {
+				display: flex;
+				flex-direction: column;
+				min-width: 0;
+				min-height: 0;
+			}
+			.toolbar {
+				display: flex;
+				flex-wrap: wrap;
+				align-items: center;
+				gap: 8px 12px;
+				min-height: 52px;
+				padding: 8px max(16px, env(safe-area-inset-right, 0px)) 8px
+					max(16px, env(safe-area-inset-left, 0px));
+				border-bottom: 1px solid var(--sep);
+				background: var(--b1);
+				view-transition-name: shell-toolbar;
+			}
+			.toolbar .where {
+				font-weight: 600;
+				margin-right: auto;
+			}
+			.switch {
+				display: inline-flex;
+				align-items: center;
+				gap: 6px;
+				min-height: 32px;
+				padding: 0 10px;
+				border-radius: 999px;
+				background: var(--fill-3);
+				font-size: 12px;
+				color: var(--label-2);
+			}
+			.switch[aria-pressed='true'] {
+				background: var(--primary);
+				color: var(--on-primary);
+			}
+			main {
+				flex: 1;
+				min-height: 0;
+				overflow-y: auto;
+				padding-block: 20px 40px;
+				padding-left: max(16px, env(safe-area-inset-left, 0px));
+				padding-right: max(16px, env(safe-area-inset-right, 0px));
+			}
+			.route {
+				max-width: 1120px;
+				margin: 0 auto;
+				display: flex;
+				flex-direction: column;
+				gap: 24px;
+			}
+			.tabbar {
+				display: none;
+				view-transition-name: shell-tabbar;
+			}
+			@media (max-width: 860px) {
+				.shell {
+					grid-template-columns: minmax(0, 1fr);
+				}
+				.sidebar {
+					display: none;
+				}
+				main {
+					padding-bottom: 96px;
+				}
+				.tabbar {
+					position: fixed;
+					inset: auto 0 0 0;
+					display: grid;
+					grid-template-columns: repeat(5, minmax(0, 1fr));
+					background: var(--b2);
+					border-top: 1px solid var(--sep);
+					padding: 4px max(16px, env(safe-area-inset-right, 0px))
+						calc(4px + env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px));
+					z-index: 5;
+				}
+				.tabbar a {
+					display: flex;
+					flex-direction: column;
+					align-items: center;
+					justify-content: center;
+					gap: 2px;
+					min-height: 48px;
+					border-radius: 12px;
+					font-size: 11px;
+					color: var(--label-2);
+				}
+				.tabbar a svg {
+					width: 22px;
+					height: 22px;
+				}
+				.tabbar a[aria-current='page'] {
+					color: var(--tint);
+					background: var(--fill-3);
+					font-weight: 600;
+				}
+			}
+
+			/* Type */
+			.title {
+				font: 600 28px/34px var(--font-display);
+				letter-spacing: -0.012em;
+				text-wrap: balance;
+			}
+			.display {
+				font: 600 40px/44px var(--font-display);
+				letter-spacing: -0.012em;
+				text-wrap: balance;
+			}
+			.h2 {
+				font-size: 18px;
+				line-height: 24px;
+				font-weight: 600;
+			}
+			.sub {
+				color: var(--label-2);
+			}
+			.foot {
+				font-size: 12px;
+				line-height: 16px;
+				color: var(--label-2);
+			}
+			@media (max-width: 560px) {
+				.display {
+					font-size: 30px;
+					line-height: 34px;
+				}
+			}
+
+			/* Cards */
+			.grid {
+				display: grid;
+				grid-template-columns: repeat(auto-fill, minmax(min(280px, 100%), 1fr));
+				gap: 16px;
+			}
+			.card {
+				position: relative;
+				display: flex;
+				flex-direction: column;
+				gap: 12px;
+				min-width: 0;
+				padding: 16px;
+				border-radius: 12px;
+				background: var(--b1);
+				box-shadow:
+					0 1px 2px rgb(var(--shadow) / 0.08),
+					0 0 0 1px var(--sep);
+				transition:
+					transform var(--d-instant) var(--ease-standard),
+					box-shadow var(--d-fast) var(--ease-standard);
+			}
+			a.card:hover,
+			.card.link:hover {
+				box-shadow:
+					0 4px 12px -2px rgb(var(--shadow) / 0.16),
+					0 0 0 1px var(--sep-2);
+			}
+			a.card:active {
+				transform: scale(0.985);
+			}
+			.card-h {
+				display: flex;
+				align-items: center;
+				gap: 10px;
+				font-weight: 600;
+				font-size: 15px;
+			}
+			.tile {
+				display: grid;
+				place-items: center;
+				width: 32px;
+				height: 32px;
+				border-radius: 8px;
+				background: color-mix(in oklab, var(--tint) 12%, transparent);
+				color: var(--tint);
+				flex: none;
+			}
+			.rows {
+				display: flex;
+				flex-direction: column;
+			}
+			.rows > * {
+				display: flex;
+				align-items: center;
+				gap: 10px;
+				min-height: 40px;
+				border-top: 1px solid var(--sep);
+			}
+			.rows > *:first-child {
+				border-top: 0;
+			}
+			.rows .grow {
+				flex: 1;
+				min-width: 0;
+				overflow-wrap: anywhere;
+			}
+			.chip {
+				display: inline-flex;
+				align-items: center;
+				gap: 4px;
+				padding: 1px 8px;
+				border-radius: 999px;
+				background: var(--fill-1);
+				font-size: 11px;
+				font-weight: 600;
+				white-space: nowrap;
+			}
+			.chip.err {
+				background: color-mix(in oklab, var(--error) 14%, transparent);
+				color: var(--error);
+			}
+			.btn {
+				display: inline-flex;
+				align-items: center;
+				justify-content: center;
+				gap: 6px;
+				min-height: 36px;
+				padding: 0 16px;
+				border-radius: 999px;
+				background: var(--fill-2);
+				font-weight: 600;
+				font-size: 13px;
+				transition:
+					transform var(--d-instant) var(--ease-standard),
+					background-color var(--d-fast) var(--ease-standard);
+			}
+			.btn:active {
+				transform: scale(0.97);
+			}
+			.btn.primary {
+				background: var(--primary);
+				color: var(--on-primary);
+			}
+			.btn.primary[data-done] {
+				background: var(--success);
+			}
+			.btn.on-art {
+				background: rgb(246 248 248 / 0.16);
+				color: var(--on-art);
+			}
+			.btn[disabled] {
+				opacity: 0.6;
+				cursor: default;
+			}
+			.field {
+				display: flex;
+				flex-direction: column;
+				gap: 4px;
+				font-size: 12px;
+				color: var(--label-2);
+			}
+			.field select,
+			.field input {
+				font: inherit;
+				color: var(--label);
+				min-height: 36px;
+				padding: 0 10px;
+				border-radius: 8px;
+				border: 1px solid var(--sep-2);
+				background: var(--b1);
+			}
+
+			/* Artwork (generated; the real app shows posters and box art here) */
+			.posters {
+				display: grid;
+				grid-template-columns: repeat(auto-fill, minmax(132px, 1fr));
+				gap: 16px;
+			}
+			.poster-card {
+				display: block;
+				border-radius: 8px;
+			}
+			.poster-card .cap {
+				margin-top: 8px;
+				font-size: 13px;
+				font-weight: 600;
+				overflow: hidden;
+				text-overflow: ellipsis;
+				white-space: nowrap;
+			}
+			.art {
+				position: relative;
+				overflow: hidden;
+				aspect-ratio: 2 / 3;
+				max-width: 100%;
+				border-radius: 8px;
+				background: oklch(0.42 0.085 var(--h));
+				color: var(--on-art);
+				transition:
+					transform var(--d-fast) var(--ease-standard),
+					box-shadow var(--d-fast) var(--ease-standard);
+			}
+			.art.box {
+				aspect-ratio: 3 / 4;
+				border-radius: 6px;
+			}
+			.art .sun {
+				position: absolute;
+				width: 64%;
+				aspect-ratio: 1;
+				border-radius: 50%;
+				left: var(--x, 18%);
+				top: var(--y, 16%);
+				background: oklch(0.8 0.11 calc(var(--h) + 45));
+			}
+			.art .sea {
+				position: absolute;
+				inset: auto 0 0 0;
+				height: 36%;
+				background: oklch(0.27 0.06 var(--h));
+			}
+			.art.box .sun {
+				border-radius: 14%;
+				transform: rotate(18deg);
+			}
+			.art .ttl {
+				position: absolute;
+				inset: auto 8% 7% 8%;
+				font: 600 0.82em/1.1 var(--font-display);
+				letter-spacing: 0.06em;
+				text-transform: uppercase;
+				overflow-wrap: anywhere;
+			}
+			@media (hover: hover) {
+				.poster-card:hover .art {
+					transform: translateY(-3px) scale(1.015);
+					box-shadow: 0 8px 20px -6px rgb(var(--shadow) / 0.4);
+				}
+			}
+			.poster-card:active .art {
+				transform: scale(0.97);
+			}
+
+			/* Detail hero (immersive: its own dark ground from the artwork hue) */
+			.hero {
+				position: relative;
+				overflow: hidden;
+				border-radius: 22px;
+				background: oklch(0.24 0.05 var(--h));
+				color: var(--on-art);
+				padding: 16px;
+				display: flex;
+				flex-direction: column;
+				gap: 20px;
+			}
+			.hero .glow {
+				position: absolute;
+				width: 70%;
+				aspect-ratio: 1;
+				right: -18%;
+				top: -40%;
+				border-radius: 50%;
+				background: oklch(0.36 0.09 calc(var(--h) + 30));
+				opacity: 0.6;
+				pointer-events: none;
+			}
+			.hero > * {
+				position: relative;
+			}
+			.hero-body {
+				display: flex;
+				flex-wrap: wrap;
+				align-items: flex-end;
+				gap: 24px;
+				padding: 8px;
+			}
+			.hero-art {
+				width: min(200px, 44vw);
+				flex: none;
+				box-shadow: 0 10px 28px -8px rgb(0 0 0 / 0.5);
+				font-size: 20px;
+				view-transition-name: media-art;
+			}
+			.hero-text {
+				flex: 1 1 280px;
+				min-width: 0;
+				display: flex;
+				flex-direction: column;
+				gap: 10px;
+			}
+			.hero-text .meta {
+				color: var(--on-art-2);
+			}
+			.hero-actions {
+				display: flex;
+				flex-wrap: wrap;
+				gap: 10px;
+				margin-top: 6px;
+			}
+			.console {
+				width: min(260px, 100%);
+				flex: none;
+			}
+			.console .led {
+				fill: oklch(0.35 0.03 var(--h));
+				transition: fill var(--d-slow) var(--ease-standard);
+			}
+			.console.is-on .led {
+				fill: #6dff9c;
+			}
+
+			/* Segmented tabs */
+			.seg {
+				display: inline-flex;
+				flex-wrap: wrap;
+				gap: 2px;
+				padding: 2px;
+				border-radius: 8px;
+				background: var(--fill-2);
+				align-self: flex-start;
+			}
+			.seg a {
+				padding: 5px 14px;
+				border-radius: 6px;
+				font-size: 13px;
+				font-weight: 500;
+				color: var(--label-2);
+			}
+			.seg a[aria-current='page'] {
+				background: var(--b1);
+				color: var(--label);
+				font-weight: 600;
+				box-shadow: 0 1px 2px rgb(var(--shadow) / 0.14);
+			}
+
+			/* ProgressBar (Task 0.3): the fill moves with transform, never width */
+			.progress-track {
+				display: block;
+				position: relative;
+				overflow: hidden;
+				height: 6px;
+				min-width: 2rem;
+				flex: none;
+				border-radius: 999px;
+				background: var(--fill-2);
+				--beacon-color: var(--success);
+			}
+			.progress-fill {
+				display: block;
+				height: 100%;
+				border-radius: inherit;
+				background: var(--primary);
+				transform-origin: left center;
+				transition:
+					transform var(--d-slow) linear,
+					background-color var(--d-fast) var(--ease-standard);
+			}
+			.progress-track[data-state='done'] .progress-fill {
+				background: var(--success);
+			}
+			.progress-track[data-state='error'] .progress-fill {
+				background: var(--error);
+			}
+			.dl {
+				display: grid;
+				grid-template-columns: minmax(0, 1fr) auto;
+				gap: 6px 12px;
+				align-items: center;
+				padding: 12px 0;
+				border-top: 1px solid var(--sep);
+			}
+			.dl:first-child {
+				border-top: 0;
+			}
+			.dl .name {
+				font-weight: 600;
+				overflow-wrap: anywhere;
+			}
+			.dl .bar {
+				grid-column: 1 / -1;
+				display: flex;
+				align-items: center;
+				gap: 10px;
+			}
+			.dl .bar .progress-track {
+				flex: 1;
+			}
+			.dl .state {
+				display: inline-flex;
+				align-items: center;
+				gap: 4px;
+				font-size: 12px;
+				color: var(--label-2);
+			}
+			.dl .state.ok {
+				color: var(--success);
+			}
+
+			/* Setup stepper */
+			.steps {
+				display: grid;
+				grid-template-columns: repeat(4, minmax(0, 1fr));
+				gap: 8px;
+			}
+			.step {
+				display: flex;
+				flex-direction: column;
+				align-items: center;
+				gap: 6px;
+				width: 100%;
+				padding: 10px 6px;
+				border-radius: 12px;
+				text-align: center;
+				font-size: 12px;
+				font-weight: 600;
+				--beacon-color: var(--success);
+			}
+			.step[aria-current='step'] {
+				background: var(--fill-3);
+			}
+			.step .dot {
+				display: grid;
+				place-items: center;
+				width: 30px;
+				height: 30px;
+				border-radius: 50%;
+				background: var(--fill-1);
+				font-weight: 600;
+				transition:
+					background-color var(--d-fast) var(--ease-standard),
+					color var(--d-fast) var(--ease-standard);
+			}
+			.step[aria-current='step'] .dot {
+				background: var(--primary);
+				color: var(--on-primary);
+			}
+			.step[data-state='done'] .dot {
+				background: color-mix(in oklab, var(--success) 18%, transparent);
+				color: var(--success);
+			}
+			.step .lbl {
+				overflow-wrap: anywhere;
+			}
+			.rail {
+				display: grid;
+				grid-template-columns: repeat(4, minmax(0, 1fr));
+				gap: 8px;
+			}
+			.rail span {
+				height: 2px;
+				border-radius: 2px;
+				background: var(--fill-2);
+				overflow: hidden;
+			}
+			.rail i {
+				display: block;
+				height: 100%;
+				background: var(--success);
+				transform: scaleX(0);
+				transform-origin: left center;
+				transition: transform var(--d-slow) var(--ease-standard);
+			}
+			.rail [data-done] i {
+				transform: scaleX(1);
+			}
+
+			/* Beacon, pop-in, ping (Task 0.1, identical to src/lib/styles/choreography.css in the plan) */
+			.beacon {
+				position: relative;
+				overflow: hidden;
+			}
+			.beacon::after {
+				content: '';
+				position: absolute;
+				inset: 0;
+				pointer-events: none;
+				opacity: 0;
+				transform: translateX(-100%);
+				background: linear-gradient(
+					105deg,
+					transparent 35%,
+					color-mix(in oklab, var(--beacon-color, var(--tint)) 30%, transparent) 50%,
+					transparent 65%
+				);
+			}
+			.ping {
+				position: relative;
+			}
+			.ping::before {
+				content: '';
+				position: absolute;
+				inset: 0;
+				border-radius: inherit;
+				pointer-events: none;
+				opacity: 0;
+				box-shadow: 0 0 0 2px var(--beacon-color, var(--tint));
+			}
+			:root:not([data-reduce]) .beacon[data-beacon='on']::after {
+				animation: beacon-sweep var(--d-sweep) var(--ease-standard) 1 both;
+			}
+			:root:not([data-reduce]) .beacon[data-beacon='on'] .pop-in {
+				animation: pop-in var(--d-base) var(--spring-snappy) backwards;
+			}
+			:root:not([data-reduce]) .beacon[data-beacon='on'] .ping::before {
+				animation: ping var(--d-deliberate) var(--ease-enter) 1 both;
+			}
+			@keyframes beacon-sweep {
+				0% {
+					opacity: 0;
+					transform: translateX(-100%);
+				}
+				15%,
+				85% {
+					opacity: 1;
+				}
+				100% {
+					opacity: 0;
+					transform: translateX(100%);
+				}
+			}
+			@keyframes pop-in {
+				from {
+					opacity: 0;
+					transform: scale(0.5);
+				}
+			}
+			@keyframes ping {
+				from {
+					opacity: 0.6;
+					transform: scale(1);
+				}
+				to {
+					opacity: 0;
+					transform: scale(1.6);
+				}
+			}
+
+			/* Page transitions (Task 1.1): direction comes from html[data-nav] */
+			:root:not([data-reduce])::view-transition-old(root) {
+				animation: vt-out var(--d-fast) var(--ease-exit) both;
+			}
+			:root:not([data-reduce])::view-transition-new(root) {
+				animation: vt-in var(--d-base) var(--ease-enter) both;
+			}
+			:root:not([data-reduce])[data-nav='back']::view-transition-old(root) {
+				animation-name: vt-out-down;
+			}
+			:root:not([data-reduce])[data-nav='back']::view-transition-new(root) {
+				animation-name: vt-in-down;
+			}
+			:root:not([data-reduce])[data-nav='next']::view-transition-old(root) {
+				animation-name: vt-out-left;
+			}
+			:root:not([data-reduce])[data-nav='next']::view-transition-new(root) {
+				animation-name: vt-in-left;
+			}
+			:root:not([data-reduce])[data-nav='prev']::view-transition-old(root) {
+				animation-name: vt-out-right;
+			}
+			:root:not([data-reduce])[data-nav='prev']::view-transition-new(root) {
+				animation-name: vt-in-right;
+			}
+			:root:not([data-reduce])::view-transition-group(media-art) {
+				animation-duration: var(--d-deliberate);
+				animation-timing-function: var(--spring-gentle);
+			}
+			::view-transition-old(media-art),
+			::view-transition-new(media-art) {
+				height: 100%;
+				object-fit: cover;
+			}
+			@keyframes vt-out {
+				to {
+					opacity: 0;
+				}
+			}
+			@keyframes vt-in {
+				from {
+					opacity: 0;
+					transform: translateY(var(--shift-s));
+				}
+			}
+			@keyframes vt-out-down {
+				to {
+					opacity: 0;
+					transform: translateY(var(--shift-s));
+				}
+			}
+			@keyframes vt-in-down {
+				from {
+					opacity: 0;
+					transform: translateY(calc(var(--shift-s) * -1));
+				}
+			}
+			@keyframes vt-out-left {
+				to {
+					opacity: 0;
+					transform: translateX(calc(var(--shift-m) * -1));
+				}
+			}
+			@keyframes vt-in-left {
+				from {
+					opacity: 0;
+					transform: translateX(var(--shift-m));
+				}
+			}
+			@keyframes vt-out-right {
+				to {
+					opacity: 0;
+					transform: translateX(var(--shift-m));
+				}
+			}
+			@keyframes vt-in-right {
+				from {
+					opacity: 0;
+					transform: translateX(calc(var(--shift-m) * -1));
+				}
+			}
+
+			/* Dialogs (Tasks 2.4 and 2.7) */
+			dialog {
+				border: 0;
+				padding: 0;
+				color: var(--label);
+				background: var(--b1);
+				border-radius: 16px;
+				width: min(440px, calc(100vw - 32px));
+				max-height: calc(100dvh - 32px);
+				box-shadow: 0 24px 64px -12px rgb(var(--shadow) / 0.5);
+			}
+			dialog::backdrop {
+				background: var(--scrim);
+			}
+			dialog .pad {
+				display: flex;
+				flex-direction: column;
+				gap: 16px;
+				padding: 20px;
+			}
+			dialog .foot-row {
+				display: flex;
+				flex-wrap: wrap;
+				justify-content: flex-end;
+				gap: 8px;
+			}
+			:root:not([data-reduce]) dialog[open] {
+				animation: modal-pop var(--d-base) var(--spring-gentle) backwards;
+			}
+			:root:not([data-reduce]) dialog[open]::backdrop {
+				animation: dim var(--d-base) ease-out backwards;
+			}
+			dialog.trailer {
+				width: min(880px, calc(100vw - 32px));
+				background: transparent;
+				box-shadow: none;
+				overflow: visible;
+			}
+			dialog.trailer::backdrop {
+				background: rgb(0 0 0 / 0.88);
+			}
+			:root:not([data-reduce]) dialog.trailer[open] {
+				animation: none;
+			}
+			:root:not([data-reduce]) dialog.trailer[open]::backdrop {
+				animation: dim var(--d-slow) ease-out backwards;
+			}
+			.frame {
+				aspect-ratio: 16 / 9;
+				max-width: 100%;
+				border-radius: 12px;
+				background: #10181d;
+				box-shadow: 0 0 0 1px rgb(246 248 248 / 0.14);
+				color: var(--on-art-2);
+				display: grid;
+				place-items: center;
+				text-align: center;
+				padding: 16px;
+				overflow: hidden;
+			}
+			:root:not([data-reduce]) dialog.trailer[open] .frame {
+				animation: frame-in var(--d-slow) var(--spring-gentle) backwards;
+			}
+			.trailer .bar {
+				display: flex;
+				flex-wrap: wrap;
+				justify-content: space-between;
+				align-items: center;
+				gap: 8px;
+				margin-top: 10px;
+				color: var(--on-art);
+			}
+			@keyframes modal-pop {
+				from {
+					opacity: 0;
+					transform: translateY(8px) scale(0.97);
+				}
+			}
+			@keyframes frame-in {
+				from {
+					opacity: 0;
+					transform: scale(0.94);
+				}
+			}
+			@keyframes dim {
+				from {
+					opacity: 0;
+				}
+			}
+
+			/* Toasts */
+			.toasts {
+				position: fixed;
+				right: max(16px, env(safe-area-inset-right, 0px));
+				bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+				display: flex;
+				flex-direction: column;
+				gap: 8px;
+				z-index: 20;
+				max-width: min(360px, calc(100vw - 32px));
+			}
+			@media (max-width: 860px) {
+				.toasts {
+					bottom: calc(76px + env(safe-area-inset-bottom, 0px));
+				}
+			}
+			.toast {
+				display: flex;
+				align-items: center;
+				gap: 12px;
+				padding: 10px 14px;
+				border-radius: 12px;
+				background: var(--b3);
+				box-shadow:
+					0 12px 32px -8px rgb(var(--shadow) / 0.4),
+					0 0 0 1px var(--sep);
+			}
+			.toast button {
+				color: var(--tint);
+				font-weight: 600;
+			}
+
+			/* Reduced motion: the OS setting and the mock's own switch both collapse everything */
+			:root[data-reduce] *,
+			:root[data-reduce] *::before,
+			:root[data-reduce] *::after {
+				animation-duration: 1ms !important;
+				transition-duration: 1ms !important;
+			}
+			@media (prefers-reduced-motion: reduce) {
+				*,
+				*::before,
+				*::after {
+					animation-duration: 1ms !important;
+					transition-duration: 1ms !important;
+				}
+			}
+		</style>
+
+		<div class="shell">
+			<aside class="sidebar" aria-label="the prior app">
+				<div class="brand">
+					<svg viewBox="0 0 512 512" aria-hidden="true">
+						<rect width="512" height="512" rx="112" fill="#0c7a85" />
+						<g
+							fill="none"
+							stroke="#fff"
+							stroke-linecap="round"
+							stroke-linejoin="round"
+							stroke-width="34"
+						>
+							<path d="M104 340 168 196l64 144" opacity=".55" />
+							<path d="M192 340 256 156l64 184" />
+							<path d="M280 340 344 196l64 144" opacity=".55" />
+						</g>
+						<path d="M150 390h212" stroke="#fff" stroke-width="22" stroke-linecap="round" />
+					</svg>
+					the prior app
+				</div>
+				<nav class="nav" aria-label="Areas"><ul id="nav"></ul></nav>
+				<div class="nav-h">In this mock</div>
+				<nav class="nav" aria-label="Mock pages">
+					<ul>
+						<li>
+							<a href="#setup" data-go="setup"
+								><svg class="i" viewBox="0 0 24 24" aria-hidden="true">
+									<path d="M5 12.5l4.5 4.5L19 7.5" /></svg
+								>First-run setup</a
+							>
+						</li>
+					</ul>
+				</nav>
+			</aside>
+			<div class="content">
+				<header class="toolbar">
+					<span class="where" id="where">Home</span>
+					<button class="switch" id="t-theme" type="button">Theme: system</button>
+					<button class="switch" id="t-slow" type="button" aria-pressed="false">Slow motion</button>
+					<button class="switch" id="t-reduce" type="button" aria-pressed="false">
+						Reduce motion
+					</button>
+				</header>
+				<main id="main" tabindex="-1"><div class="route" id="route"></div></main>
+			</div>
+			<nav class="tabbar" aria-label="Areas" id="tabbar"></nav>
+		</div>
+		<dialog id="add" aria-labelledby="add-title"></dialog>
+		<dialog id="trailer" class="trailer" aria-label="Trailer"></dialog>
+		<div class="toasts" id="toasts" role="status" aria-live="polite"></div>
+
+		<script>
+			/* the motion system mock. Reference for design-assets/motion-plan.md. Titles and numbers are invented sample data. */
+			const root = document.documentElement;
+			const $ = (s, el = document) => el.querySelector(s);
+			const state = { path: 'home', stack: [], slow: false, reduce: false, scroll: {} };
+			const slow = () => (state.slow ? 4 : 1);
+			const reduced = () => state.reduce || matchMedia('(prefers-reduced-motion: reduce)').matches;
+			const wait = (ms) => new Promise((r) => setTimeout(r, reduced() ? 0 : ms * slow()));
+
+			const ICON = {
+				home: '<path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',
+				browse:
+					'<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 4v16M17 4v16M3 9h4M3 15h4M17 9h4M17 15h4"/>',
+				games:
+					'<rect x="2" y="7" width="20" height="11" rx="5"/><path d="M7 11v3M5.5 12.5h3M15.5 11.5h.01M18 13.5h.01"/>',
+				plex: '<rect x="3" y="4" width="18" height="13" rx="2"/><path d="M10 8.5v4l3.5-2zM8 21h8M12 17v4"/>',
+				downloads: '<path d="M12 3v12M7 10l5 5 5-5M4 20h16"/>',
+				settings:
+					'<path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/>',
+				more: '<circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/>',
+				check: '<path d="M5 12.5l4.5 4.5L19 7.5"/>',
+				alert: '<path d="M12 4 2.8 19.5h18.4zM12 10v4M12 17h.01"/>',
+				play: '<path d="M8 5.5v13l11-6.5z"/>',
+				plus: '<path d="M12 5v14M5 12h14"/>',
+				back: '<path d="M15 5l-7 7 7 7"/>',
+				disk: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 15h.01M11 15h6"/>',
+				clock: '<circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/>'
+			};
+			const icon = (n, cls = '') =>
+				`<svg class="i ${cls}" viewBox="0 0 24 24" aria-hidden="true">${ICON[n]}</svg>`;
+
+			const MOVIES = [
+				'Saltwater Almanac|2024|196',
+				'The Ninth Lantern|2021|32',
+				'Paper Fleet|2019|262',
+				'Low Tide Radio|2023|150',
+				'Glass Meridian|2022|300',
+				'Night Ferry to Olm|2020|232',
+				'The Cartographer Year|2018|78',
+				'Brine|2025|12',
+				'Quiet Engines|2017|182',
+				'Signal Fires|2024|48',
+				'Kelp and Iron|2016|128',
+				'the platform Lights at Nine|2023|340'
+			].map((s, i) => {
+				const [title, year, h] = s.split('|');
+				return { id: i + 1, title, year, h, x: [18, 30, 8][i % 3], y: [14, 22, 10][i % 3] };
+			});
+			const GAMES = [
+				'Star Courier 64|N64|215',
+				'Pixel Regatta|SNES|28',
+				'Dungeon of Tides|Genesis|290',
+				'Turbo Skiff|PlayStation|160',
+				'Moon the platform|Game Boy|95',
+				'Crab Kingdom|NES|8',
+				'Lantern Kart|N64|330',
+				'Deep Signal|Dreamcast|250'
+			].map((s, i) => {
+				const [title, system, h] = s.split('|');
+				return { id: i + 1, title, system, h, x: [20, 34, 12][i % 3], y: [16, 26, 12][i % 3] };
+			});
+			const DL = [
+				{
+					id: 'a',
+					name: 'Saltwater Almanac (2024) 1080p',
+					size: '8.4 GB',
+					value: 62,
+					rate: 4,
+					state: 'active'
+				},
+				{
+					id: 'b',
+					name: 'Low Tide Radio S02E04',
+					size: '1.9 GB',
+					value: 18,
+					rate: 6,
+					state: 'active'
+				},
+				{
+					id: 'c',
+					name: 'Paper Fleet (2019) 4K',
+					size: '46 GB',
+					value: 71,
+					rate: 0,
+					state: 'error'
+				}
+			];
+			const SETUP = [
+				{
+					id: 'storage',
+					label: 'Storage',
+					body: 'Detected /data and /games. Both are writable.',
+					state: 'todo'
+				},
+				{
+					id: 'media',
+					label: 'Media server',
+					body: 'Sign in to Plex to link libraries and ratings.',
+					state: 'todo'
+				},
+				{
+					id: 'downloads',
+					label: 'Downloads',
+					body: 'One Usenet provider and one indexer key.',
+					state: 'todo'
+				},
+				{
+					id: 'quality',
+					label: 'Quality',
+					body: 'Everyday preset: 15 GB films, 4 GB episodes.',
+					state: 'todo'
+				}
+			];
+			let setupStep = 0;
+
+			const AREAS = [
+				['home', 'Home', 'home'],
+				['movies', 'Browse', 'browse'],
+				['games', 'Games', 'games'],
+				['plex', 'Plex', 'plex'],
+				['downloads', 'Downloads', 'downloads'],
+				['settings', 'Settings', 'settings']
+			];
+			const GAME_TABS = [
+				['games', 'Library'],
+				['games/systems', 'Systems'],
+				['games/folders', 'Folders']
+			];
+			const areaOf = (p) =>
+				p.startsWith('movie')
+					? 'movies'
+					: p.startsWith('game')
+						? 'games'
+						: p === 'more'
+							? 'more'
+							: p;
+			const depth = (p) => (p.includes(':') ? 2 : 1);
+			const tabIndex = (p) => GAME_TABS.findIndex(([path]) => path === p);
+
+			/* --- Artwork ------------------------------------------------------------ */
+			const art = (m, cls = '', attrs = '') =>
+				`<div class="art ${cls}" ${attrs} style="--h:${m.h};--x:${m.x}%;--y:${m.y}%"><span class="sun"></span><span class="sea"></span><span class="ttl">${m.title}</span></div>`;
+			const posterCard = (m, kind) =>
+				`<li><a class="poster-card" href="#${kind}" data-go="${kind}:${m.id}">${art(m, kind === 'game' ? 'box' : '', 'data-shared-art')}<div class="cap">${m.title}</div><div class="foot num">${kind === 'game' ? m.system : m.year}</div></a></li>`;
+			const bar = (d, size = '') =>
+				`<span class="progress-track beacon" role="progressbar" aria-label="Download progress for ${d.name}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round(d.value)}" data-state="${d.state}" data-dl="${d.id}" ${size}><span class="progress-fill" style="transform:scaleX(${d.value / 100})"></span></span>`;
+
+			/* --- Views -------------------------------------------------------------- */
+			const VIEWS = {
+				home: () => `
+		<header><h1 class="title">Home</h1><p class="sub">Front page of the server. Cards land in order after a navigation, never on a reload.</p></header>
+		<ul class="grid" data-arrive-children>
+			<li class="card"><div class="card-h"><span class="tile">${icon('alert')}</span>Needs attention</div>
+				<div class="rows"><a href="#downloads" data-go="downloads"><span class="grow">1 download stopped: not enough free space</span><span class="chip err">ARR-417</span></a><a href="#movies" data-go="movies"><span class="grow">3 films are missing subtitles</span></a></div></li>
+			<li class="card"><div class="card-h"><span class="tile">${icon('play')}</span>Continue watching</div>
+				<ul class="posters" style="grid-template-columns:repeat(3,minmax(0,1fr));gap:10px">${MOVIES.slice(
+					0,
+					3
+				)
+					.map(
+						(m) =>
+							`<li><a class="poster-card" href="#movie" data-go="movie:${m.id}" aria-label="${m.title}">${art(m, '', 'data-shared-art')}</a></li>`
+					)
+					.join('')}</ul></li>
+			<li class="card"><div class="card-h"><span class="tile">${icon('downloads')}</span>Downloads</div>
+				<div>${DL.slice(0, 2)
+					.map(
+						(d) =>
+							`<div class="dl"><span class="name">${d.name}</span><span class="foot num" data-pct="${d.id}">${Math.round(d.value)}%</span><span class="bar">${bar(d)}</span></div>`
+					)
+					.join('')}</div>
+				<a class="btn" href="#downloads" data-go="downloads">Open the queue</a></li>
+			<li class="card"><div class="card-h"><span class="tile">${icon('check')}</span>Setup checklist</div>
+				<p class="sub"><span class="num">${SETUP.filter((s) => s.state === 'done').length} of 4</span> steps done. Each step tests itself.</p>
+				<a class="btn primary" href="#setup" data-go="setup">Continue setup</a></li>
+			<li class="card"><div class="card-h"><span class="tile">${icon('clock')}</span>Upcoming</div>
+				<div class="rows"><span><span class="grow">Low Tide Radio S02E05</span><span class="foot">Tomorrow</span></span><span><span class="grow">Brine</span><span class="foot">Friday</span></span><span><span class="grow">Signal Fires: extended cut</span><span class="foot">12 Dec</span></span></div></li>
+			<li class="card"><div class="card-h"><span class="tile">${icon('disk')}</span>Storage</div>
+				<span class="progress-track" role="progressbar" aria-label="Media share used" aria-valuemin="0" aria-valuemax="100" aria-valuenow="68"><span class="progress-fill" style="transform:scaleX(0.68)"></span></span>
+				<p class="foot num">12.4 TB used of 18.2 TB on /mnt/user/mediadata</p></li>
+			<li class="card"><div class="card-h"><span class="tile">${icon('more')}</span>What to try in this mock</div>
+				<div class="rows"><a href="#movies" data-go="movies"><span class="grow">Open a film, then go back: the poster morphs both ways</span></a><a href="#games" data-go="games"><span class="grow">Switch Games tabs: the page slides toward the tab</span></a><a href="#downloads" data-go="downloads"><span class="grow">Watch a download finish</span></a><a href="#setup" data-go="setup"><span class="grow">Pass a setup step</span></a></div></li>
+		</ul>`,
+				movies: () => `
+		<header style="display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end;justify-content:space-between"><div><h1 class="title">Movies</h1><p class="sub num">${MOVIES.length} films. Sample titles, generated artwork.</p></div>
+			<button class="btn primary" type="button" data-open-add>${icon('plus')}Search and add</button></header>
+		<ul class="posters">${MOVIES.map((m) => posterCard(m, 'movie')).join('')}</ul>`,
+				movie: (id) => {
+					const m = MOVIES[id - 1];
+					return `
+		<section class="hero" style="--h:${m.h}" aria-labelledby="hero-title"><span class="glow"></span>
+			<div><a class="btn on-art" href="#movies" data-back>${icon('back')}Movies</a></div>
+			<div class="hero-body">${art(m, 'hero-art')}
+				<div class="hero-text"><h1 class="display" id="hero-title" data-arrive="0">${m.title}</h1>
+					<p class="meta num" data-arrive="1">${m.year} · 1 h 52 min · Drama</p>
+					<div class="hero-actions" data-arrive="2"><button class="btn primary" type="button" data-open-trailer>${icon('play')}Trailer</button><button class="btn on-art" type="button" data-open-add>${icon('plus')}Add to library</button></div></div></div>
+		</section>
+		<section class="card"><h2 class="h2">About this page</h2><p class="sub">The poster morphs from its card over 500ms with a gentle spring. The title, meta line and actions land 120ms later, 30ms apart. Going back, the poster returns to its card if that card is on screen.</p></section>`;
+				},
+				games: () =>
+					gamesPage(
+						0,
+						`<ul class="posters">${GAMES.map((g) => posterCard(g, 'game')).join('')}</ul>`
+					),
+				'games/systems': () =>
+					gamesPage(
+						1,
+						`<ul class="grid">${['N64', 'SNES', 'Genesis', 'PlayStation', 'Game Boy', 'Dreamcast'].map((s, i) => `<li class="card"><div class="card-h"><span class="tile">${icon('games')}</span>${s}</div><p class="foot num">${[412, 1240, 880, 2310, 960, 318][i]} games · BIOS ok</p></li>`).join('')}</ul>`
+					),
+				'games/folders': () =>
+					gamesPage(
+						2,
+						`<div class="card"><div class="rows">${['/games/roms', '/games/manuals', '/games/bios', '/games/saves'].map((f) => `<span><span class="grow num">${f}</span><span class="chip">Verified</span></span>`).join('')}</div></div>`
+					),
+				game: (id) => {
+					const g = GAMES[id - 1];
+					return `
+		<section class="hero" style="--h:${g.h}" aria-labelledby="hero-title"><span class="glow"></span>
+			<div><a class="btn on-art" href="#games" data-back>${icon('back')}Games</a></div>
+			<div class="hero-body">${art(g, 'box hero-art')}
+				<div class="hero-text"><h1 class="display" id="hero-title" data-arrive="0">${g.title}</h1>
+					<p class="meta" data-arrive="1">${g.system} · USA · Verified dump</p>
+					<div class="hero-actions" data-arrive="2"><button class="btn primary" type="button">${icon('play')}Play in browser</button><button class="btn on-art" type="button">Manual</button></div></div>
+				<svg class="console" id="console" viewBox="0 0 200 110" role="img" aria-label="${g.system} console"><rect x="14" y="48" width="172" height="44" rx="10" fill="oklch(0.32 0.03 ${g.h})"/><rect x="58" y="34" width="84" height="22" rx="5" fill="oklch(0.4 0.04 ${g.h})"/><rect x="70" y="26" width="60" height="12" rx="3" fill="oklch(0.8 0.11 ${+g.h + 45})"/><rect x="26" y="60" width="30" height="8" rx="4" fill="oklch(0.24 0.03 ${g.h})"/><circle class="led" cx="168" cy="64" r="4"/><rect x="26" y="76" width="148" height="4" rx="2" fill="oklch(0.24 0.03 ${g.h})"/></svg></div>
+		</section>
+		<section class="card"><h2 class="h2">About this page</h2><p class="sub">Box art morphs from the library, the text lands, and the console's power light turns on 400ms after the page arrives. Under reduced motion the light is simply on.</p></section>`;
+				},
+				plex: () => `
+		<header><h1 class="title">Plex</h1><p class="sub">Named after the connected media server.</p></header>
+		<ul class="grid" data-arrive-children>${[
+			['Now playing', '2 streams · 1 direct play, 1 transcode'],
+			['Analytics', '184 hours watched this month'],
+			['Requests', '3 waiting for approval'],
+			['Guardian', 'No unusual sign-ins'],
+			['Newsletter', 'Next issue goes out Sunday'],
+			['Overlays', '4K and HDR badges on']
+		]
+			.map(
+				([t, d]) =>
+					`<li class="card"><div class="card-h"><span class="tile">${icon('plex')}</span>${t}</div><p class="sub num">${d}</p></li>`
+			)
+			.join('')}</ul>`,
+				downloads: () => `
+		<header style="display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end;justify-content:space-between"><div><h1 class="title">Downloads</h1><p class="sub">The bar glides to each new value. Completion turns it green and one beacon crosses it.</p></div>
+			<button class="btn" type="button" data-restart>Restart the sample</button></header>
+		<section class="card" aria-label="Queue"><div id="queue">${DL.map((d) => `<div class="dl"><span class="name">${d.name}</span><span class="state ${d.state === 'done' ? 'ok' : ''}" data-state-for="${d.id}">${dlState(d)}</span><span class="bar">${bar(d)}<span class="foot num" data-pct="${d.id}">${Math.round(d.value)}%</span></span></div>`).join('')}</div></section>`,
+				settings: () => `
+		<header><h1 class="title">Settings</h1><p class="sub">Twelve card pages in three groups.</p></header>
+		${[
+			[
+				'Library',
+				[
+					'Storage and paths',
+					'Quality and size limits',
+					'Naming and files',
+					'Languages and subtitles',
+					'Conversion'
+				]
+			],
+			['People', ['Users and access', 'Notifications']],
+			['System', ['Health and logs', 'Backup', 'General', 'Modules', 'Advanced']]
+		]
+			.map(
+				([g, items]) =>
+					`<section style="display:flex;flex-direction:column;gap:10px"><h2 class="h2">${g}</h2><ul class="grid">${items.map((t) => `<li class="card"><div class="card-h"><span class="tile">${icon('settings')}</span>${t}</div></li>`).join('')}</ul></section>`
+			)
+			.join('')}`,
+				more: () =>
+					`<header><h1 class="title">More</h1></header><ul class="grid" data-arrive-children>${[
+						['plex', 'Plex', 'plex'],
+						['settings', 'Settings', 'settings'],
+						['setup', 'First-run setup', 'check']
+					]
+						.map(
+							([p, t, i]) =>
+								`<li><a class="card" href="#${p}" data-go="${p}"><div class="card-h"><span class="tile">${icon(i)}</span>${t}</div></a></li>`
+						)
+						.join('')}</ul>`,
+				setup: () => {
+					const s = SETUP[setupStep];
+					const all = SETUP.every((x) => x.state === 'done');
+					return `
+		<header><h1 class="title">Set up the prior app</h1><p class="sub">Four steps. Each one tests itself and turns green.</p></header>
+		<section class="card">
+			<ol class="steps">${SETUP.map((x, i) => `<li><button class="step beacon" type="button" data-step="${i}" data-state="${x.state}" ${i === setupStep ? 'aria-current="step"' : ''}><span class="dot ping">${x.state === 'done' ? icon('check', 'pop-in') : i + 1}</span><span class="lbl">${x.label}</span></button></li>`).join('')}</ol>
+			<div class="rail" aria-hidden="true">${SETUP.map((x) => `<span ${x.state === 'done' ? 'data-done' : ''}><i></i></span>`).join('')}</div>
+			<div style="display:flex;flex-direction:column;gap:12px;padding-top:4px">
+				<h2 class="h2" id="step-h" tabindex="-1">${all ? 'Setup complete' : `Step ${setupStep + 1}: ${s.label}`}</h2>
+				<p class="sub">${all ? 'Everything works. Nothing else needs a visit.' : s.body}</p>
+				<div style="display:flex;flex-wrap:wrap;gap:8px">${all ? `<a class="btn primary" href="#home" data-go="home">Go to Home</a><button class="btn" type="button" data-reset-setup>Run the mock again</button>` : `<button class="btn primary" type="button" data-test-step ${s.state === 'done' ? 'disabled' : ''}>${s.state === 'done' ? 'Passed' : 'Test this step'}</button>`}</div>
+			</div>
+		</section>`;
+				}
+			};
+			function gamesPage(i, body) {
+				return `<header><h1 class="title">Games</h1><p class="sub">Sibling tabs slide sideways in the direction of the tab you pick.</p></header>
+		<nav class="seg" aria-label="Games">${GAME_TABS.map(([p, t], n) => `<a href="#games" data-go="${p}" ${n === i ? 'aria-current="page"' : ''}>${t}</a>`).join('')}</nav>${body}`;
+			}
+			const dlState = (d) =>
+				d.state === 'done'
+					? `${icon('check', 'pop-in')}Imported`
+					: d.state === 'error'
+						? `<span class="chip err">ARR-417</span> Not enough free space. Free 12 GB or change the folder.`
+						: `${d.size}`;
+
+			/* --- Chrome ------------------------------------------------------------- */
+			function renderChrome() {
+				const area = areaOf(state.path);
+				$('#nav').innerHTML = AREAS.map(
+					([p, t, i]) =>
+						`<li><a href="#${p}" data-go="${p}" ${area === p ? 'aria-current="page"' : ''}>${icon(i)}${t}</a></li>`
+				).join('');
+				const tabs = [
+					...AREAS.filter(([p]) => ['home', 'movies', 'games', 'downloads'].includes(p)),
+					['more', 'More', 'more']
+				];
+				const onMore = ['more', 'plex', 'settings', 'setup'].includes(area);
+				$('#tabbar').innerHTML = tabs
+					.map(
+						([p, t, i]) =>
+							`<a href="#${p}" data-go="${p}" ${(p === 'more' ? onMore : area === p) ? 'aria-current="page"' : ''}>${icon(i)}${t}</a>`
+					)
+					.join('');
+				$('#where').textContent =
+					{ movies: 'Browse', more: 'More', setup: 'First-run setup' }[area] ||
+					(AREAS.find(([p]) => p === area) || [])[1] ||
+					'';
+			}
+			function render() {
+				const [name, id] = state.path.split(':');
+				$('#route').innerHTML = VIEWS[name](+id);
+				renderChrome();
+			}
+
+			/* --- Arrival (Task 0.2): only after a client navigation, never on load --- */
+			function arrive(el, index = 0, delay = 0) {
+				if (reduced() || !el.animate) return;
+				el.animate(
+					[
+						{ opacity: 0, transform: 'translateY(8px)' },
+						{ opacity: 1, transform: 'none' }
+					],
+					{
+						duration: 240 * slow(),
+						delay: (delay + Math.min(index * 30, 240)) * slow(),
+						easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
+						fill: 'backwards'
+					}
+				);
+			}
+			function land() {
+				document
+					.querySelectorAll('#route [data-arrive-children]')
+					.forEach((p) => [...p.children].slice(0, 9).forEach((c, i) => arrive(c, i)));
+				document
+					.querySelectorAll('#route [data-arrive]')
+					.forEach((el) => arrive(el, +el.dataset.arrive, 120));
+				const consoleEl = $('#console');
+				if (consoleEl)
+					reduced()
+						? consoleEl.classList.add('is-on')
+						: setTimeout(
+								() => consoleEl.isConnected && consoleEl.classList.add('is-on'),
+								400 * slow()
+							);
+			}
+
+			/* --- Shared artwork (Tasks 1.2 and 2.2) ---------------------------------- */
+			let claimed = null;
+			function claim(el) {
+				release();
+				if (!el || reduced()) return;
+				el.style.viewTransitionName = 'media-art';
+				claimed = el;
+			}
+			function release() {
+				if (claimed) claimed.style.viewTransitionName = '';
+				claimed = null;
+			}
+			function claimReturn(fromPath) {
+				const el = $(`#route [data-go="${fromPath}"] [data-shared-art]`);
+				if (!el) return;
+				const r = el.getBoundingClientRect();
+				if (r.bottom >= 0 && r.top <= innerHeight && r.right >= 0 && r.left <= innerWidth)
+					claim(el);
+			}
+
+			/* --- Navigation (Task 1.1) ---------------------------------------------- */
+			function direction(from, to, back) {
+				if (back) return 'back';
+				const a = tabIndex(from),
+					b = tabIndex(to);
+				if (a >= 0 && b >= 0) return b > a ? 'next' : 'prev';
+				if (depth(to) > depth(from)) return 'forward';
+				if (depth(to) < depth(from)) return 'back';
+				return 'none';
+			}
+			function go(path, { back = false } = {}) {
+				if (path === state.path) return;
+				const from = state.path;
+				const dir = direction(from, path, back);
+				root.dataset.nav = dir;
+				state.scroll[from] = $('#main').scrollTop;
+				// Area switches from the sidebar or tab bar get no view transition, as in the app (it uses a skeleton there).
+				const sectionSwitch =
+					depth(from) === 1 && depth(path) === 1 && !(tabIndex(from) >= 0 && tabIndex(path) >= 0);
+				const swap = () => {
+					if (!back) state.stack.push(from);
+					state.path = path;
+					render();
+					$('#main').scrollTop = dir === 'back' ? state.scroll[path] || 0 : 0;
+					if (dir === 'back') claimReturn(from);
+					land();
+					if (path === 'downloads' || path === 'home') startDownloads();
+				};
+				if (!sectionSwitch && document.startViewTransition && !reduced()) {
+					const t = document.startViewTransition(swap);
+					t.ready.catch(() => {}); // a newer navigation may skip this one
+					t.finished.finally(release).catch(() => {});
+				} else {
+					swap();
+					release();
+				}
+			}
+			document.addEventListener(
+				'click',
+				(e) => {
+					const link = e.target.closest('[data-go], [data-back]');
+					if (!link) return;
+					e.preventDefault();
+					if (link.hasAttribute('data-back'))
+						return go(state.stack.pop() || link.getAttribute('href').slice(1), { back: true });
+					claim(link.querySelector('[data-shared-art]'));
+					go(link.dataset.go);
+				},
+				true
+			);
+
+			/* --- Beacon (Task 0.1) --------------------------------------------------- */
+			function beacon(el) {
+				if (!el || reduced()) return;
+				el.dataset.beacon = 'on';
+				setTimeout(() => delete el.dataset.beacon, 800 * slow());
+			}
+
+			/* --- Downloads (Task 2.5) ------------------------------------------------ */
+			let timer = null;
+			function paintDownload(d) {
+				document.querySelectorAll(`[data-dl="${d.id}"]`).forEach((track) => {
+					track.firstElementChild.style.transform = `scaleX(${d.value / 100})`;
+					track.setAttribute('aria-valuenow', Math.round(d.value));
+					if (track.dataset.state !== d.state) {
+						track.dataset.state = d.state;
+						if (d.state === 'done') beacon(track);
+					}
+				});
+				document
+					.querySelectorAll(`[data-pct="${d.id}"]`)
+					.forEach((n) => (n.textContent = `${Math.round(d.value)}%`));
+				const s = $(`[data-state-for="${d.id}"]`);
+				if (s && d.state === 'done' && !s.classList.contains('ok')) {
+					s.classList.add('ok', 'beacon');
+					s.innerHTML = dlState(d);
+					beacon(s);
+				}
+			}
+			function startDownloads() {
+				if (timer) return;
+				timer = setInterval(() => {
+					let active = false;
+					for (const d of DL) {
+						if (d.state !== 'active') continue;
+						d.value = Math.min(100, d.value + d.rate * (0.6 + Math.random() * 0.8));
+						if (d.value >= 100) {
+							d.state = 'done';
+							toast(`Imported. ${d.name.split(' (')[0].split(' S0')[0]} is ready in Plex.`);
+						} else active = true;
+						paintDownload(d);
+					}
+					if (!active) {
+						clearInterval(timer);
+						timer = null;
+					}
+				}, 900);
+			}
+
+			/* --- Toasts -------------------------------------------------------------- */
+			function toast(text, undo) {
+				const el = document.createElement('div');
+				el.className = 'toast';
+				el.innerHTML = `<span style="flex:1;min-width:0">${text}</span>${undo ? '<button type="button">Undo</button>' : ''}`;
+				$('#toasts').append(el);
+				if (!reduced() && el.animate)
+					el.animate(
+						[
+							{ opacity: 0, transform: 'translateY(12px)' },
+							{ opacity: 1, transform: 'none' }
+						],
+						{ duration: 240 * slow(), easing: 'cubic-bezier(0.22, 1, 0.36, 1)' }
+					);
+				const close = () => el.remove();
+				if (undo)
+					el.querySelector('button').onclick = () => {
+						close();
+						toast('Removed again. Nothing was downloaded.');
+					};
+				setTimeout(close, undo ? 8000 : 4000);
+			}
+
+			/* --- Add dialog (Task 2.4) ----------------------------------------------- */
+			function openAdd() {
+				const d = $('#add');
+				d.innerHTML = `<form class="pad" method="dialog" id="add-form">
+		<div style="display:flex;gap:14px;align-items:center"><div style="width:64px;flex:none;font-size:8px">${art(MOVIES[9])}</div><div style="min-width:0"><h2 class="h2" id="add-title">Add Signal Fires</h2><p class="foot num">2024 · Film · from TMDB</p></div></div>
+		<label class="field" for="add-quality">Quality<select id="add-quality"><option>Everyday: up to 15 GB</option><option>Favorites: up to 50 GB</option></select></label>
+		<label class="field" for="add-folder">Folder<select id="add-folder"><option>/data/media/movies</option><option>/data/media/movies-4k</option></select></label>
+		<div class="foot-row"><button class="btn" type="button" id="add-cancel">Cancel</button><button class="btn primary beacon" type="submit" id="add-go" style="--beacon-color: var(--on-primary)">Add and search</button></div>
+	</form>`;
+				d.showModal();
+				$('#add-cancel').onclick = () => d.close();
+				$('#add-form').onsubmit = async (e) => {
+					e.preventDefault();
+					const b = $('#add-go');
+					b.disabled = true;
+					b.textContent = 'Adding';
+					await wait(500);
+					b.dataset.done = '';
+					b.innerHTML = `${icon('check', 'pop-in')}Added`;
+					beacon(b);
+					await wait(350); // success hold: 350ms, 0 under reduced motion
+					d.close();
+					toast('Signal Fires added. Searching now.', true);
+				};
+			}
+			/* --- Trailer (Task 2.7) -------------------------------------------------- */
+			function openTrailer() {
+				const d = $('#trailer');
+				d.innerHTML = `<div class="frame" id="frame"><span>Lights down. The player mounts when the motion has finished.</span></div>
+		<div class="bar"><span>Trailer</span><button class="btn on-art" type="button" id="trailer-close">Close</button></div>`;
+				d.showModal();
+				$('#trailer-close').onclick = () => d.close();
+				wait(360).then(() => {
+					const f = $('#frame');
+					if (f && d.open)
+						f.innerHTML = `<span>${icon('play')}<br>Player mounted 360ms after opening.<br>In the app this is the YouTube embed.</span>`;
+				});
+			}
+			$('#trailer').addEventListener('close', () => ($('#trailer').innerHTML = ''));
+			document.addEventListener('click', (e) => {
+				if (e.target.closest('[data-open-add]')) openAdd();
+				if (e.target.closest('[data-open-trailer]')) openTrailer();
+				if (e.target.closest('[data-restart]')) {
+					DL[0].value = 40;
+					DL[1].value = 5;
+					DL[0].state = DL[1].state = 'active';
+					render();
+					startDownloads();
+				}
+				if (e.target.closest('[data-reset-setup]')) {
+					SETUP.forEach((s) => (s.state = 'todo'));
+					setupStep = 0;
+					render();
+				}
+				const step = e.target.closest('[data-step]');
+				if (step) {
+					setupStep = +step.dataset.step;
+					render();
+					$('#step-h').focus();
+				}
+				if (e.target.closest('[data-test-step]')) testStep(e.target.closest('[data-test-step]'));
+			});
+			['add', 'trailer'].forEach((id) =>
+				$('#' + id).addEventListener('click', (e) => {
+					if (e.target.id === id) e.target.close();
+				})
+			);
+
+			/* --- Setup step success (Task 2.6) --------------------------------------- */
+			async function testStep(btn) {
+				btn.disabled = true;
+				btn.textContent = 'Testing';
+				await wait(700);
+				const done = setupStep;
+				SETUP[done].state = 'done';
+				if (done < SETUP.length - 1) setupStep = done + 1;
+				render();
+				beacon(document.querySelector(`[data-step="${done}"]`)); // sweep, check pop-in and ping all hang off this one attribute
+				$('#step-h').focus();
+			}
+
+			/* --- Mock controls -------------------------------------------------------- */
+			$('#t-theme').onclick = (e) => {
+				const next = { '': 'dark', dark: 'light', light: '' }[root.dataset.theme || ''];
+				if (next) root.dataset.theme = next;
+				else delete root.dataset.theme;
+				e.currentTarget.textContent = `Theme: ${next || 'system'}`;
+			};
+			$('#t-slow').onclick = (e) => {
+				state.slow = !state.slow;
+				root.style.setProperty('--slow', slow());
+				e.currentTarget.setAttribute('aria-pressed', state.slow);
+			};
+			$('#t-reduce').onclick = (e) => {
+				state.reduce = !state.reduce;
+				root.toggleAttribute('data-reduce', state.reduce);
+				e.currentTarget.setAttribute('aria-pressed', state.reduce);
+			};
+			if (matchMedia('(prefers-reduced-motion: reduce)').matches)
+				root.setAttribute('data-reduce', '');
+
+			render(); // Hard load: no landing, content is simply there.
+			startDownloads();
+		</script>
+	</body>
+</html>

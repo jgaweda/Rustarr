@@ -1,0 +1,161 @@
+/*
+ * Visual surfaces layer: text rendering, artwork accent tint, glass material,
+ * image fade-in / blur-up and rails.
+ * Usage: design-assets/TOKENS.md sections 1 ("Artwork accent"), 5 and design-assets/MOTION.md.
+ */
+
+/* Text rendering: SF-like optical behaviour on every platform. */
+html {
+	-webkit-font-smoothing: antialiased;
+	-moz-osx-font-smoothing: grayscale;
+	text-rendering: optimizeLegibility;
+	font-kerning: normal;
+	font-optical-sizing: auto;
+}
+
+/* Numbers that line up (counts, sizes, runtimes, track lengths). */
+@utility numeric {
+	font-variant-numeric: tabular-nums;
+	font-feature-settings: 'tnum' 1;
+}
+
+/*
+ * Artwork accent. Pages set --art-bg / --art-tint / --art-accent on a wrapper
+ * with accentVars() from #lib/color/palette.js (server-extracted palette).
+ * Without a palette the defaults below keep every surface untinted.
+ */
+:root {
+	--art-bg: #1c1c22;
+	--art-tint: transparent;
+	--art-accent: #ffffff;
+	--art-wash-strength: 4%;
+}
+
+@media (prefers-color-scheme: dark) {
+	:root:not([data-theme]) {
+		--art-wash-strength: 8%;
+	}
+}
+
+[data-theme='arr-dark'] {
+	--art-wash-strength: 8%;
+}
+
+/*
+ * A soft wash of the artwork's dominant color behind a whole page (Apple Music
+ * style). Strength is capped so every label token keeps WCAG AA on it for any
+ * tint (worst case over a 5x5x5 sRGB grid: label-3 4.64:1 light, 4.84:1 dark;
+ * tint 4.95:1 / 5.86:1). Do not raise it without re-checking.
+ */
+@utility art-wash {
+	background-image: radial-gradient(
+		120% 60% at 30% 0%,
+		color-mix(in oklab, var(--art-tint) var(--art-wash-strength), transparent) 0%,
+		transparent 70%
+	);
+	background-repeat: no-repeat;
+}
+
+/* A solid, text-safe surface in the artwork color (white text >= 4.5:1). */
+@utility art-surface {
+	background-color: var(--art-bg);
+	color: #fff;
+}
+
+/* Text in the artwork accent; only on art-surface / dark hero (>= 4.5:1 there). */
+@utility text-art-accent {
+	color: var(--art-accent);
+}
+
+/*
+ * Glass: a lighter, more transparent material for floating bars over content
+ * (immersive toolbar, hero controls, carousel pills). Falls back to solid.
+ */
+@utility material-glass {
+	background: color-mix(in oklab, var(--color-base-100) 58%, transparent);
+	backdrop-filter: saturate(180%) blur(24px);
+	-webkit-backdrop-filter: saturate(180%) blur(24px);
+	box-shadow: inset 0 0 0 0.5px var(--separator);
+}
+
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+	.material-glass {
+		background: var(--material-fallback);
+	}
+}
+
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+	.material-glass {
+		background: var(--material-fallback);
+		backdrop-filter: none;
+		-webkit-backdrop-filter: none;
+	}
+}
+
+[data-reduce-transparency] .material-glass {
+	background: var(--material-fallback);
+	backdrop-filter: none;
+	-webkit-backdrop-filter: none;
+}
+
+/*
+ * Image fade-in. The artwork box reserves its aspect ratio (no layout shift);
+ * the image fades and settles from a 1.5% zoom once decoded. A blur-up layer
+ * (a tiny rendition, blurred) sits under it and is covered as it fades in.
+ * Only opacity and transform animate.
+ */
+.art-img {
+	opacity: 0;
+	transform: scale(1.015);
+	transition:
+		opacity var(--duration-base) var(--ease-standard),
+		transform var(--duration-slow) var(--ease-enter);
+}
+.art-img[data-loaded] {
+	opacity: 1;
+	transform: none;
+}
+.art-blur {
+	filter: blur(14px) saturate(1.2);
+	transform: scale(1.12);
+}
+
+/* Horizontal rails: momentum scrolling on touch, edge-aligned snapping. */
+.rail-scroller {
+	-webkit-overflow-scrolling: touch;
+	scroll-behavior: smooth;
+	scrollbar-width: none;
+}
+.rail-scroller::-webkit-scrollbar {
+	display: none;
+}
+
+/* Page transitions and the shared media-art element: navigation.css. */
+
+/*
+ * A setting reached from a deep link (command palette): a tint ring that
+ * fades out. Under reduced motion the animation collapses (base.css) and the
+ * ring simply shows for as long as the class is set (2.4s), then goes.
+ */
+.setting-highlight {
+	border-radius: var(--radius-box, 0.75rem);
+	outline: 2px solid var(--tint);
+	outline-offset: 4px;
+	animation: setting-highlight 2.4s var(--ease-standard) forwards;
+}
+@keyframes setting-highlight {
+	0%,
+	60% {
+		outline-color: var(--tint);
+		box-shadow: 0 0 0 8px color-mix(in srgb, var(--tint) 18%, transparent);
+	}
+	100% {
+		outline-color: transparent;
+		box-shadow: 0 0 0 8px transparent;
+	}
+}
+@media (prefers-reduced-motion: reduce) {
+	.setting-highlight {
+		animation: none;
+	}
+}
