@@ -114,25 +114,26 @@ it changes. Add new entries at the end; never renumber. If a decision is reverse
   `{{CODE}}`, `{{Struct}}`, `{{name}}`, `{{description}}`.
 - **Why.** A template that is not compiled rots. This way every CI run proves it.
 
-## L14. oxidarr is an approved code source for the native media stack
+## L14. The indexer stack is written clean-room; no code is copied from the other Rust project
 
-- **What.** The owner allowed reuse of `C:\Users\jg901552\Documents\repos\oxidarr` (a Rust
-  Prowlarr-compatible indexer stack: a Cardigann v11 definition engine about 6.7k lines,
-  Newznab/Torznab indexers about 5.6k lines, SQLite store, an axum app). This relaxes D17
-  ("written from scratch") **for that code only**: it may be adapted directly instead of
-  rewritten.
-- **Where it fits.** Phase 7 (`08-NATIVE-MEDIA-STACK.md`): the native `indexers` pack and the
-  `indexer.stats` capability. Not the backbone. Map its `oxidarr-core` traits onto a
-  capability contract in `pf-sdk::caps`; its crates become pure helper crates
-  (for example `pf-cardigann`) linked by one module, never a runtime dependency.
-- **Open questions for the owner before copying code.**
-  1. Licence: oxidarr is `GPL-3.0-only`; this project is `GPL-3.0-or-later`. Copied code
-     keeps its licence, so a pack containing it is effectively GPL-3.0-only. Either accept
-     that, or relicense this project to GPL-3.0-only, or get the oxidarr author's consent.
-  2. It uses sqlx 0.9 with compile-time macros and `chrono`; this project uses sqlx 0.8 with
-     runtime queries only (ARCH 5) and Unix-ms integers. Ported code must be adapted.
-  3. Cardigann definitions are third-party and unlicensed: like oxidarr, never commit or
-     ship them; fetch at runtime.
+- **Decided by the owner (2026-11-28).** An earlier decision allowed adapting code from
+  another Rust indexer project (GPL-3.0-only). That is withdrawn. D17 ("written from
+  scratch") applies in full: the native `indexers` pack (Phase 7, `08-NATIVE-MEDIA-STACK.md`)
+  and its helper crates are rewritten.
+- **Why.** Copied code keeps its licence, so any pack containing it would be effectively
+  GPL-3.0-only, while this project is GPL-3.0-or-later. Rewriting avoids the conflict and the
+  sqlx and chrono differences that the port would have needed (ARCH 5 wants sqlx 0.8 with
+  runtime queries and Unix-ms integers).
+- **How to stay clean.**
+  1. Do not copy, translate or closely paraphrase that project's source. Do not keep it open
+     while writing the replacement.
+  2. Work from public specifications and the prior app's behaviour evidence: the Newznab and
+     Torznab specifications, the public documentation of the indexer definition format, and
+     the exported test vectors in `08-NATIVE-MEDIA-STACK.md` section 1.
+  3. Indexer definitions are third-party and unlicensed: never commit or ship them; fetch them
+     at runtime from a source the owner configures.
+- **Shape.** A pure helper crate for the definition engine and one for Newznab and Torznab,
+  linked by the `indexers` pack, as in `08-NATIVE-MEDIA-STACK.md` section 2.
 
 ## L15. Tailwind CSS 4 is confirmed for the web
 
