@@ -1,0 +1,24 @@
+/*
+ * The shell stylesheet. theme(static) emits every theme variable, used or not: module bundles
+ * build their utilities against these variables without emitting them (web_api 1.0 CSS
+ * contract, web/packages/sdk/TOKENS.md).
+ */
+@import 'tailwindcss' theme(static);
+@import '@platform/web-sdk/styles/colors.css';
+@import './lib/styles/tokens.css';
+@import './lib/styles/themes.css';
+@import './lib/styles/fonts.css';
+@import './lib/styles/base.css';
+@import './lib/styles/surfaces.css';
+@import './lib/styles/navigation.css';
+@import './lib/styles/motion.css';
+
+/* The component library is source in the workspace; scan it for classes. */
+@source '../../packages/ui/src';
+
+body {
+	min-height: 100dvh;
+	font-family: var(--font-sans);
+	font-size: var(--text-body);
+	line-height: var(--text-body--line-height);
+}

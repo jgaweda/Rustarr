@@ -1,0 +1,15 @@
+{
+	"name": "@platform/web",
+	"private": true,
+	"description": "Browser code of the platform. The pnpm workspace file at the repository root lists web/shell, web/packages/* and modules/*/web; this file only holds shared scripts.",
+	"type": "module",
+	"engines": {
+		"node": ">=22"
+	},
+	"scripts": {
+		"build": "pnpm -r --workspace-concurrency=4 run build",
+		"check": "pnpm -r run check",
+		"test": "pnpm -r run test",
+		"dev": "pnpm -C shell dev"
+	}
+}

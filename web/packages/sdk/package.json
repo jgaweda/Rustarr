@@ -1,0 +1,52 @@
+{
+	"name": "@platform/web-sdk",
+	"version": "1.0.0",
+	"private": true,
+	"description": "Types and helpers for module web packages: the entry contract, the host object, the Vite preset.",
+	"type": "module",
+	"sideEffects": [
+		"**/*.css"
+	],
+	"exports": {
+		".": {
+			"types": "./src/index.ts",
+			"svelte": "./src/index.ts",
+			"default": "./src/index.ts"
+		},
+		"./brand": {
+			"types": "./src/brand.ts",
+			"default": "./src/brand.ts"
+		},
+		"./testing": {
+			"types": "./src/testing.ts",
+			"default": "./src/testing.ts"
+		},
+		"./vite": {
+			"types": "./vite.module.ts",
+			"default": "./vite.module.ts"
+		},
+		"./styles/*": "./styles/*",
+		"./tsconfig.module.json": "./tsconfig.module.json"
+	},
+	"scripts": {
+		"check": "svelte-check --tsconfig ./tsconfig.json",
+		"test": "vitest run --passWithNoTests"
+	},
+	"peerDependencies": {
+		"@sveltejs/vite-plugin-svelte": "*",
+		"@tailwindcss/vite": "^4.0.0",
+		"svelte": "^5.0.0",
+		"tailwindcss": "^4.0.0",
+		"vite": "^8.0.0"
+	},
+	"devDependencies": {
+		"@sveltejs/vite-plugin-svelte": "^6.0.0",
+		"@tailwindcss/vite": "^4.0.0",
+		"svelte": "^5.0.0",
+		"svelte-check": "^4.0.0",
+		"tailwindcss": "^4.0.0",
+		"typescript": "^6.0.0",
+		"vite": "^8.0.0",
+		"vitest": "^5.0.0"
+	}
+}

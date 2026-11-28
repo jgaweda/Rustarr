@@ -1,0 +1,16 @@
+/*
+ * The Tailwind entry for a module bundle (FE 2.1 build rules).
+ *
+ * Utilities only: no preflight and no theme variables. Both come from the shell at runtime.
+ * Class names are not prefixed; they are the same utilities the shell uses.
+ *
+ * A module's src/app.css is:
+ *
+ *   @import '@platform/web-sdk/styles/module.css';
+ *   @source '../node_modules/@platform/ui/src';
+ */
+@layer theme, base, components, utilities;
+
+@import 'tailwindcss/theme.css' layer(theme) theme(reference);
+@import './contract.css' theme(reference);
+@import 'tailwindcss/utilities.css' layer(utilities);

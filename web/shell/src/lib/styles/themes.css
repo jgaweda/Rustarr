@@ -1,0 +1,149 @@
+/*
+ * Colour tokens, OKLCH, dark first (docs/platform/02-FRONTEND.md section 5.1).
+ *
+ * This replaces docs/design-assets/styles/themes.css, which was built on daisyUI. daisyUI is
+ * not allowed in the platform (decision D9), so the two daisyUI themes are gone and the FE 5.1
+ * tokens take their place. The prior semantic names (--label, --tint, --separator, --fill-*,
+ * --material-*) are kept as aliases so the copied base.css and surfaces.css work unchanged.
+ *
+ * Appearance: data-theme="dark" (default) or "light" on <html>. "Automatic" is resolved to
+ * one of the two by static/theme-init.js and lib/shell/prefs.ts.
+ * Accent: data-space (home, server, media, tools) or data-accent (brass, teal, coral, violet)
+ * on <html>, set from the navigation target.
+ *
+ * These values are a starting point. If the contrast test fails, adjust lightness only.
+ */
+
+:root,
+:root[data-theme='dark'],
+[data-theme='dark'] {
+	color-scheme: dark;
+	--bg-0: oklch(0.155 0.012 250); /* app background */
+	--bg-1: oklch(0.195 0.013 250); /* cards, rail */
+	--bg-2: oklch(0.235 0.014 250); /* raised: popovers, hovered cards */
+	--bg-3: oklch(0.285 0.015 250); /* pressed, selected rows */
+	--line-1: oklch(1 0 0 / 0.07); /* hairlines */
+	--line-2: oklch(1 0 0 / 0.12); /* control borders */
+	--text-1: oklch(0.965 0.004 250);
+	--text-2: oklch(0.76 0.01 250);
+	--text-3: oklch(0.6 0.012 250);
+	--ok: oklch(0.78 0.15 155);
+	--warn: oklch(0.83 0.15 85);
+	--error: oklch(0.68 0.2 25);
+	--info: oklch(0.76 0.12 240);
+	--accent-brass: oklch(0.82 0.12 82);
+	--accent-teal: oklch(0.8 0.11 195);
+	--accent-coral: oklch(0.74 0.15 32);
+	--accent-violet: oklch(0.74 0.13 295);
+	--on-accent: oklch(0.18 0.02 250);
+	--shadow-rgb: 0 0 0;
+}
+
+:root[data-theme='light'],
+[data-theme='light'] {
+	color-scheme: light;
+	--bg-0: oklch(0.975 0.004 250);
+	--bg-1: oklch(1 0 0);
+	--bg-2: oklch(0.985 0.003 250);
+	--bg-3: oklch(0.94 0.006 250);
+	--line-1: oklch(0 0 0 / 0.07);
+	--line-2: oklch(0 0 0 / 0.14);
+	--text-1: oklch(0.2 0.015 250);
+	--text-2: oklch(0.42 0.015 250);
+	--text-3: oklch(0.55 0.012 250);
+	--ok: oklch(0.52 0.14 155);
+	--warn: oklch(0.58 0.13 75);
+	--error: oklch(0.52 0.2 27);
+	--info: oklch(0.5 0.14 245);
+	--accent-brass: oklch(0.56 0.11 75);
+	--accent-teal: oklch(0.5 0.1 200);
+	--accent-coral: oklch(0.55 0.17 32);
+	--accent-violet: oklch(0.5 0.16 295);
+	--on-accent: oklch(0.99 0 0);
+	--shadow-rgb: 16 24 32;
+}
+
+/*
+ * Derived tokens. Declared on every element that sets a theme, so a nested data-theme
+ * container resolves them against its own values.
+ */
+:root,
+[data-theme] {
+	--accent: var(--accent-brass);
+	--accent-soft: color-mix(in oklch, var(--accent) 16%, transparent);
+	--ambient: transparent;
+
+	/* Colour utilities as runtime variables too (see web/packages/sdk/styles/colors.css). */
+	--color-surface-0: var(--bg-0);
+	--color-surface-1: var(--bg-1);
+	--color-surface-2: var(--bg-2);
+	--color-surface-3: var(--bg-3);
+	--color-line-1: var(--line-1);
+	--color-line-2: var(--line-2);
+	--color-fg-1: var(--text-1);
+	--color-fg-2: var(--text-2);
+	--color-fg-3: var(--text-3);
+	--color-ok: var(--ok);
+	--color-warn: var(--warn);
+	--color-error: var(--error);
+	--color-info: var(--info);
+	--color-accent: var(--accent);
+	--color-accent-soft: var(--accent-soft);
+	--color-on-accent: var(--on-accent);
+
+	/* Aliases for the prior semantic names used by base.css and surfaces.css. */
+	--label: var(--text-1);
+	--label-2: var(--text-2);
+	--label-3: var(--text-3);
+	--label-4: var(--line-2);
+	--tint: var(--accent);
+	--separator: var(--line-1);
+	--separator-strong: var(--line-2);
+	--fill-1: color-mix(in oklch, var(--text-3) 32%, transparent);
+	--fill-2: color-mix(in oklch, var(--text-3) 24%, transparent);
+	--fill-3: color-mix(in oklch, var(--text-3) 16%, transparent);
+	--material-chrome: color-mix(in oklch, var(--bg-1) 72%, transparent);
+	--material-thick: color-mix(in oklch, var(--bg-2) 84%, transparent);
+	--material-fallback: var(--bg-1);
+	--artwork-hairline: var(--line-1);
+	--artwork-placeholder: var(--bg-2);
+}
+
+/* Accent per space (FE 5.1). The accent is for active nav, tab ink, primary buttons, focus
+   rings, chart series 1 and the beacon tint. Nowhere else. */
+:root[data-space='server'],
+:root[data-accent='teal'] {
+	--accent: var(--accent-teal);
+}
+:root[data-space='media'],
+:root[data-accent='coral'] {
+	--accent: var(--accent-coral);
+}
+:root[data-space='tools'],
+:root[data-accent='violet'] {
+	--accent: var(--accent-violet);
+}
+:root[data-accent='brass'] {
+	--accent: var(--accent-brass);
+}
+
+/* Higher contrast: stronger secondary text and lines. */
+@media (prefers-contrast: more) {
+	:root:not([data-theme='light']) {
+		--text-2: oklch(0.84 0.008 250);
+		--text-3: oklch(0.74 0.01 250);
+		--line-1: oklch(1 0 0 / 0.16);
+		--line-2: oklch(1 0 0 / 0.26);
+	}
+	:root[data-theme='light'] {
+		--text-2: oklch(0.32 0.015 250);
+		--text-3: oklch(0.42 0.015 250);
+		--line-1: oklch(0 0 0 / 0.18);
+		--line-2: oklch(0 0 0 / 0.3);
+	}
+}
+
+html {
+	background-color: var(--bg-0);
+	color: var(--text-1);
+}

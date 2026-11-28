@@ -1,0 +1,36 @@
+/*
+ * Colour utilities on the platform tokens (web_api 1.0, see ../TOKENS.md).
+ *
+ * `inline` makes each utility read the runtime token directly, for example
+ * `.bg-surface-1 { background-color: var(--bg-1) }`. The shell defines `--bg-1` and the
+ * other tokens in its themes.css, so a module bundle that uses these utilities follows the
+ * theme and the space accent without shipping any colour values.
+ *
+ *   surface-0..3  backgrounds (app, card, raised, pressed)
+ *   line-1..2     hairlines and control borders
+ *   fg-1..3       text (primary, secondary, tertiary)
+ *   ok warn error info   status only, never decoration
+ *   accent accent-soft on-accent   the space accent
+ */
+@theme inline {
+	--color-surface-0: var(--bg-0);
+	--color-surface-1: var(--bg-1);
+	--color-surface-2: var(--bg-2);
+	--color-surface-3: var(--bg-3);
+	--color-line-1: var(--line-1);
+	--color-line-2: var(--line-2);
+	--color-fg-1: var(--text-1);
+	--color-fg-2: var(--text-2);
+	--color-fg-3: var(--text-3);
+	--color-ok: var(--ok);
+	--color-warn: var(--warn);
+	--color-error: var(--error);
+	--color-info: var(--info);
+	--color-accent: var(--accent);
+	--color-accent-soft: var(--accent-soft);
+	--color-on-accent: var(--on-accent);
+	--color-accent-brass: var(--accent-brass);
+	--color-accent-teal: var(--accent-teal);
+	--color-accent-coral: var(--accent-coral);
+	--color-accent-violet: var(--accent-violet);
+}

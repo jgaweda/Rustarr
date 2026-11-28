@@ -1,0 +1,4 @@
+packages:
+  - web/shell
+  - web/packages/*
+  - modules/*/web

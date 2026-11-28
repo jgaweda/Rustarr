@@ -1,0 +1,175 @@
+/*
+ * Copied from docs/design-assets/styles/navigation.css, plus the FE 6.2 chrome names at the end.
+ *
+ * Page transitions (View Transitions API, see src/lib/view-transitions.ts and
+ * design-assets/MOTION.md). The shell chrome keeps its own transition names so
+ * it stays put while the content cross-fades; the shared `media-art` element
+ * morphs between a card and a detail hero.
+ */
+@media (prefers-reduced-motion: no-preference) {
+	::view-transition-old(root) {
+		animation: vt-out var(--duration-fast) var(--ease-exit) both;
+	}
+	::view-transition-new(root) {
+		animation: vt-in var(--duration-base) var(--ease-enter) both;
+	}
+	html[data-nav='back']::view-transition-old(root) {
+		animation-name: vt-out-down;
+	}
+	html[data-nav='back']::view-transition-new(root) {
+		animation-name: vt-in-down;
+	}
+	html[data-nav='next']::view-transition-old(root) {
+		animation-name: vt-out-left;
+	}
+	html[data-nav='next']::view-transition-new(root) {
+		animation-name: vt-in-left;
+	}
+	html[data-nav='prev']::view-transition-old(root) {
+		animation-name: vt-out-right;
+	}
+	html[data-nav='prev']::view-transition-new(root) {
+		animation-name: vt-in-right;
+	}
+	::view-transition-group(media-art) {
+		animation-duration: var(--duration-deliberate);
+		animation-timing-function: var(--ease-spring-gentle);
+	}
+	::view-transition-old(media-art),
+	::view-transition-new(media-art) {
+		height: 100%;
+		object-fit: cover;
+	}
+}
+
+@keyframes vt-out {
+	to {
+		opacity: 0;
+	}
+}
+
+@keyframes vt-in {
+	from {
+		opacity: 0;
+		transform: translateY(8px);
+	}
+}
+
+@keyframes vt-out-down {
+	to {
+		opacity: 0;
+		transform: translateY(var(--shift-s));
+	}
+}
+@keyframes vt-in-down {
+	from {
+		opacity: 0;
+		transform: translateY(calc(var(--shift-s) * -1));
+	}
+}
+@keyframes vt-out-left {
+	to {
+		opacity: 0;
+		transform: translateX(calc(var(--shift-m) * -1));
+	}
+}
+@keyframes vt-in-left {
+	from {
+		opacity: 0;
+		transform: translateX(var(--shift-m));
+	}
+}
+@keyframes vt-out-right {
+	to {
+		opacity: 0;
+		transform: translateX(var(--shift-m));
+	}
+}
+@keyframes vt-in-right {
+	from {
+		opacity: 0;
+		transform: translateX(calc(var(--shift-m) * -1));
+	}
+}
+
+.vt-sidebar {
+	view-transition-name: shell-sidebar;
+}
+.vt-toolbar {
+	view-transition-name: shell-toolbar;
+}
+.vt-tabbar {
+	view-transition-name: shell-tabbar;
+}
+
+/*
+ * FE 6.2: the shell chrome keeps still during a view transition; only `page` animates.
+ * The classifier that sets html[data-nav] to space, section-next, section-prev, view, drill
+ * or return is task P1.7 (lib/shell/transitions.ts). Until then the rules above apply.
+ */
+.vt-rail {
+	view-transition-name: rail;
+}
+.vt-topbar {
+	view-transition-name: topbar;
+}
+.vt-tabs {
+	view-transition-name: tabs;
+}
+.vt-page {
+	view-transition-name: page;
+}
+::view-transition-group(rail),
+::view-transition-group(topbar),
+::view-transition-group(tabs),
+::view-transition-old(rail),
+::view-transition-new(rail),
+::view-transition-old(topbar),
+::view-transition-new(topbar),
+::view-transition-old(tabs),
+::view-transition-new(tabs) {
+	animation: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+	::view-transition-old(page) {
+		animation: vt-out var(--duration-fast) var(--ease-exit) both;
+	}
+	::view-transition-new(page) {
+		animation: vt-in var(--duration-base) var(--ease-enter) both;
+	}
+	html[data-nav='space']::view-transition-old(page) {
+		animation: vt-recede var(--duration-fast) var(--ease-exit) both;
+	}
+	html[data-nav='space']::view-transition-new(page) {
+		animation: vt-approach var(--duration-slow) var(--ease-enter) both;
+	}
+	html[data-nav='section-next']::view-transition-old(page) {
+		animation-name: vt-out-left;
+	}
+	html[data-nav='section-next']::view-transition-new(page) {
+		animation-name: vt-in-left;
+	}
+	html[data-nav='section-prev']::view-transition-old(page) {
+		animation-name: vt-out-right;
+	}
+	html[data-nav='section-prev']::view-transition-new(page) {
+		animation-name: vt-in-right;
+	}
+	html[data-nav='return']::view-transition-old(page) {
+		animation-name: vt-out-down;
+	}
+}
+
+@keyframes vt-recede {
+	to {
+		opacity: 0;
+		transform: scale(var(--depth-scale));
+	}
+}
+@keyframes vt-approach {
+	from {
+		opacity: 0;
+		transform: scale(1.015);
+	}
+}

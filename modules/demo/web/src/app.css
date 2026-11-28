@@ -1,0 +1,5 @@
+/* Utilities only. Preflight and the token values come from the shell (web_api 1.0). */
+@import '@platform/web-sdk/styles/module.css';
+
+/* The components this module uses from @platform/ui are source; scan them for classes. */
+@source '../node_modules/@platform/ui/src';

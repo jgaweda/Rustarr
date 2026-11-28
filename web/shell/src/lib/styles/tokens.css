@@ -1,0 +1,296 @@
+/*
+ * Design tokens: type, spacing/layout, radii, elevation, motion, z-index.
+ * Copied from docs/design-assets/styles/tokens.css, then extended with the additions in
+ * docs/platform/02-FRONTEND.md section 5.2 and 6.1 (metric text, the s/m/l/xl radii,
+ * --shadow-float, --depth-scale) and the safe-area defaults the prior app kept in layout.css.
+ * Colour lives in themes.css; focus, materials and accessibility rules in base.css.
+ * The token list modules may rely on is web/packages/sdk/TOKENS.md (web_api 1.0).
+ */
+
+/* Typography: system UI stack for text; one self-hosted display face (fonts.css) for the largest titles. CSP font-src stays 'self'. */
+@theme static {
+	--font-sans:
+		-apple-system, BlinkMacSystemFont, 'Segoe UI Variable Text', 'Segoe UI', system-ui, Roboto,
+		'Helvetica Neue', Arial, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji';
+	--font-display:
+		'Jost Variable', 'Jost Fallback', -apple-system, BlinkMacSystemFont,
+		'Segoe UI Variable Display', 'Segoe UI', system-ui, Roboto, 'Helvetica Neue', Arial, sans-serif;
+	--font-mono: ui-monospace, Menlo, 'Cascadia Mono', Consolas, 'Liberation Mono', monospace;
+
+	/* 48/52 immersive hero titles (lg+, when there is no logo art) */
+	--text-hero: 3rem;
+	--text-hero--line-height: 3.25rem;
+	--text-hero--letter-spacing: -0.012em;
+	--text-hero--font-weight: 600;
+	/* 34/41 mobile page titles */
+	--text-large-title: 2.125rem;
+	--text-large-title--line-height: 2.5625rem;
+	--text-large-title--letter-spacing: -0.012em;
+	--text-large-title--font-weight: 600;
+	/* 40/44 detail hero titles (md+) */
+	--text-display: 2.5rem;
+	--text-display--line-height: 2.75rem;
+	--text-display--letter-spacing: -0.012em;
+	--text-display--font-weight: 600;
+	/* 28/34 desktop page titles */
+	--text-title-1: 1.75rem;
+	--text-title-1--line-height: 2.125rem;
+	--text-title-1--letter-spacing: -0.012em;
+	--text-title-1--font-weight: 600;
+	/* 22/28 section titles */
+	--text-title-2: 1.375rem;
+	--text-title-2--line-height: 1.75rem;
+	--text-title-2--letter-spacing: -0.012em;
+	--text-title-2--font-weight: 700;
+	/* 18/24 shelf titles, sheet titles */
+	--text-title-3: 1.125rem;
+	--text-title-3--line-height: 1.5rem;
+	--text-title-3--letter-spacing: -0.008em;
+	--text-title-3--font-weight: 600;
+	/* 15/20 row titles */
+	--text-headline: 0.9375rem;
+	--text-headline--line-height: 1.25rem;
+	--text-headline--letter-spacing: -0.004em;
+	--text-headline--font-weight: 600;
+	/* 14/20 default body */
+	--text-body: 0.875rem;
+	--text-body--line-height: 1.25rem;
+	--text-body--letter-spacing: -0.003em;
+	--text-body--font-weight: 400;
+	/* 13/18 card titles, buttons */
+	--text-callout: 0.8125rem;
+	--text-callout--line-height: 1.125rem;
+	--text-callout--letter-spacing: 0em;
+	--text-callout--font-weight: 400;
+	/* 12/16 metadata */
+	--text-footnote: 0.75rem;
+	--text-footnote--line-height: 1rem;
+	--text-footnote--letter-spacing: 0em;
+	--text-footnote--font-weight: 400;
+	/* 11/14 chips, section labels */
+	--text-caption: 0.6875rem;
+	--text-caption--line-height: 0.875rem;
+	--text-caption--letter-spacing: 0.01em;
+	--text-caption--font-weight: 500;
+	/* 32/36 the big number in a stat tile (FE 5.2) */
+	--text-metric: 2rem;
+	--text-metric--line-height: 2.25rem;
+	--text-metric--letter-spacing: -0.02em;
+	--text-metric--font-weight: 600;
+	/* 20/24 a smaller stat */
+	--text-metric-s: 1.25rem;
+	--text-metric-s--line-height: 1.5rem;
+	--text-metric-s--letter-spacing: -0.01em;
+	--text-metric-s--font-weight: 600;
+}
+
+/* Radii. These intentionally replace Tailwind's defaults (rounded-lg is 12px here). */
+@theme static {
+	--radius-xs: 0.25rem; /* 4  chips, kbd */
+	--radius-sm: 0.375rem; /* 6  album covers, game boxes, small buttons, settings icon tiles */
+	--radius-md: 0.5rem; /* 8  buttons, fields, posters, episode stills */
+	--radius-lg: 0.75rem; /* 12 cards, grouped lists, popovers, mini player */
+	--radius-xl: 1rem; /* 16 sheets, modals, system tiles */
+	--radius-2xl: 1.375rem; /* 22 Now Playing artwork (desktop), large hero cards */
+}
+
+/* Elevation. e0 (no shadow) is the resting state for content and grid cards. */
+@theme static {
+	--shadow-e1: 0 1px 2px rgb(var(--shadow-rgb) / 0.06), 0 0 0 0.5px rgb(var(--shadow-rgb) / 0.06);
+	--shadow-e2:
+		0 4px 12px -2px rgb(var(--shadow-rgb) / 0.12), 0 0 0 0.5px rgb(var(--shadow-rgb) / 0.06);
+	--shadow-e3:
+		0 12px 32px -8px rgb(var(--shadow-rgb) / 0.24), 0 0 0 0.5px rgb(var(--shadow-rgb) / 0.08);
+	--shadow-e4:
+		0 24px 64px -12px rgb(var(--shadow-rgb) / 0.36), 0 0 0 0.5px rgb(var(--shadow-rgb) / 0.1);
+	--shadow-artwork: 0 10px 28px -8px rgb(0 0 0 / 0.38), 0 2px 6px -2px rgb(0 0 0 / 0.18);
+}
+
+/* Motion. Pair every animation with the reduced-motion path in base.css / src/lib/motion.ts. */
+@theme static {
+	--ease-standard: cubic-bezier(0.2, 0, 0, 1); /* moves within the screen */
+	--ease-enter: cubic-bezier(0.22, 1, 0.36, 1); /* things arriving: sheets, popovers, toasts */
+	--ease-exit: cubic-bezier(0.4, 0, 1, 1); /* things leaving (always faster than enter) */
+	--ease-spring-gentle: linear(
+		0,
+		0.057,
+		0.186,
+		0.34,
+		0.492,
+		0.627,
+		0.738,
+		0.826,
+		0.891,
+		0.938,
+		0.97,
+		0.99,
+		1.002,
+		1.008,
+		1.011,
+		1.011,
+		1.01,
+		1.008,
+		1.007,
+		1.005,
+		1.004,
+		1.003,
+		1.002,
+		1.001,
+		1
+	);
+	--ease-spring-snappy: linear(
+		0,
+		0.084,
+		0.268,
+		0.477,
+		0.666,
+		0.817,
+		0.924,
+		0.992,
+		1.029,
+		1.044,
+		1.045,
+		1.039,
+		1.03,
+		1.02,
+		1.012,
+		1.006,
+		1.002,
+		1,
+		0.998,
+		0.998,
+		0.998,
+		0.998,
+		0.999,
+		0.999,
+		1
+	);
+
+	--animate-enter: enter var(--duration-base) var(--ease-enter) backwards; /* not `both`: a finished transform animation must not linger and trap position:fixed children */
+
+	@keyframes enter {
+		from {
+			opacity: 0;
+			transform: translateY(6px) scale(0.995);
+		}
+	}
+}
+
+/*
+ * Durations are plain custom properties, not @theme keys: Tailwind's `duration-*`
+ * utilities only take numbers, so use `duration-(--duration-fast)` in markup.
+ */
+:root {
+	--duration-instant: 100ms; /* press states */
+	--duration-fast: 160ms; /* hover, color, opacity */
+	--duration-base: 240ms; /* popovers, toasts, segmented thumb */
+	--duration-slow: 360ms; /* sheets, inspector, Now Playing artwork scale */
+	--duration-deliberate: 500ms; /* mini player to Now Playing, shared-element transitions */
+	--duration-sweep: 700ms; /* beacon sweep (success) */
+	--shift-s: 8px; /* vertical travel: landing, forward/back page changes */
+	--shift-m: 16px; /* horizontal travel: sibling tab changes */
+}
+
+/* Layout. Consume these; never hard-code sticky offsets (top-16, lg:top-12). */
+:root {
+	--gutter: 1rem; /* 16 mobile */
+	--toolbar-h: 3.25rem; /* 52 desktop toolbar */
+	--mobile-bar-h: 2.75rem; /* 44 compact nav bar */
+	--tabbar-h: 3.125rem; /* 50 (+ safe area) */
+	--miniplayer-h: 3.5rem; /* 56 */
+	--sidebar-w: 15rem; /* 240 */
+	--inspector-w: 22.5rem; /* 360 */
+	--shell-top: calc(
+		var(--mobile-bar-h) + var(--safe-area-top)
+	); /* sticky offset for page toolbars */
+	--shell-bottom: calc(
+		var(--tabbar-h) + var(--safe-area-bottom)
+	); /* + --miniplayer-h with a queue */
+	--card-min: 9.5rem; /* grid density M; S = 7.5rem, L = 12rem */
+	--rail-w: 4.5rem; /* 72 compact side rail (landscape phones, unfolded portrait) */
+	/* Safe-area inset the page content pads by on each side. The tab bar mode
+	   pads both; a rail or sidebar absorbs the left inset itself. */
+	--content-safe-left: var(--safe-area-left);
+	--content-safe-right: var(--safe-area-right);
+}
+
+/*
+ * Chrome modes (src/lib/posture.ts holds the same queries; FOLDABLE.md):
+ * tabs (phone upright), rail (landscape phone, unfolded portrait) and
+ * sidebar (unfolded landscape, tablets, desktop).
+ */
+@media (((orientation: landscape) and (width >= 30rem)) or (width >= 37.5rem)) and ((width < 52.5rem) or ((height < 33rem) and (pointer: coarse))) {
+	:root {
+		--content-safe-left: 0px;
+		--shell-bottom: var(--safe-area-bottom);
+	}
+}
+
+@media (width >= 52.5rem) and ((height >= 33rem) or (pointer: fine) or (pointer: none)) {
+	:root {
+		--content-safe-left: 0px;
+		--shell-top: calc(var(--toolbar-h) + var(--safe-area-top));
+		--shell-bottom: var(--safe-area-bottom);
+		/* An unfolded inner display or a small tablet: a narrower sidebar
+		   leaves the page room for its own two panes. */
+		--sidebar-w: 13.5rem; /* 216 */
+	}
+}
+
+@media (min-width: 768px) {
+	:root {
+		--gutter: 1.5rem;
+	}
+}
+
+@media (min-width: 1024px) {
+	:root {
+		--gutter: 2rem;
+	}
+}
+
+@media (width >= 64rem) and ((height >= 33rem) or (pointer: fine) or (pointer: none)) {
+	:root {
+		--sidebar-w: 15rem; /* 240 */
+	}
+}
+
+@media (min-width: 1536px) {
+	:root {
+		--gutter: 2.5rem;
+	}
+}
+
+@theme inline {
+	--spacing-gutter: var(--gutter);
+	--spacing-section: 2.5rem; /* gap between Home/Artist sections */
+	--spacing-shelf: 1rem; /* gap between cards in a shelf/grid (md+) */
+	--spacing-row: 2.75rem; /* min list-row height (44) */
+}
+
+/* Z-index scale. Use z-(--z-modal) etc.; no literal z-50 / z-2000 in new code. */
+:root {
+	--z-sticky: 20;
+	--z-chrome: 30;
+	--z-player: 40;
+	--z-overlay: 50;
+	--z-modal: 60;
+	--z-popover: 70;
+	--z-toast: 80;
+	--z-tooltip: 90;
+}
+
+/* Platform additions (FE 5.1, 5.2, 6.1). Plain properties: use rounded-(--radius-l) etc. */
+:root {
+	--radius-s: 6px; /* chips, inputs */
+	--radius-m: 10px; /* buttons, rows */
+	--radius-l: 14px; /* cards */
+	/* FE 5.2 names this --radius-xl, but that key is Tailwind's rounded-xl (16px) here. */
+	--radius-sheet: 20px; /* sheets, dialogs */
+	--shadow-float: 0 8px 30px oklch(0 0 0 / 0.35), 0 0 0 1px var(--line-1);
+	--depth-scale: 0.985; /* space change: the old page recedes */
+	--safe-area-top: env(safe-area-inset-top, 0px);
+	--safe-area-right: env(safe-area-inset-right, 0px);
+	--safe-area-bottom: env(safe-area-inset-bottom, 0px);
+	--safe-area-left: env(safe-area-inset-left, 0px);
+}
