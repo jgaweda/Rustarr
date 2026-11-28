@@ -137,6 +137,7 @@ types, so module code writes `import { api, live, toast } from '@platform/web-sd
 | `toast`, `confirm`, `sheet`   | Shell overlays, so stacking and focus are managed in one place              |
 | `beacon(el)`, `land`          | The two signature gestures (section 6.4)                                    |
 | `prefs`                       | Theme, density, reduced motion, time format                                 |
+| `widgets.mount(id, el, props)` | Mount another module's widget by id (added, `docs/DECISIONS.md` L6)        |
 
 A module never opens its own `EventSource`, never calls `fetch` directly and never touches
 `history`. An ESLint preset in `@platform/web-sdk` enforces this.

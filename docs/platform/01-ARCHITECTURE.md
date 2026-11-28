@@ -73,6 +73,12 @@ platform/
 
 Dependency rules, enforced by `cargo xtask boundaries` (reads `cargo metadata`):
 
+> **As built** (`docs/DECISIONS.md` L1, L2): the wire types, error macros and `Clock` are the
+> crate `pf-core` (no runtime), and the host/module transport is the crate `pf-ipc`. `pf-sdk`
+> depends on both and re-exports them. `pf-host` depends on `pf-core`, `pf-ipc`, `pf-pack`
+> and `pf-http`, never on `pf-sdk`.
+
+
 | Crate                                              | May depend on                                                             |
 | -------------------------------------------------- | ------------------------------------------------------------------------- |
 | `pf-sdk`                                           | external crates only                                                      |
@@ -151,6 +157,11 @@ Its `Registry` (in-process toggling) is **not** used; `reference/host_proto/` re
 
 ### 3.2 What `pf_sdk::run` does
 
+> **As built** (L8, L9): modules implement `fn manifest_json(&self) -> &'static str {
+> pf_sdk::module_json!() }` instead of `manifest()`, `start` returns `Result<(), PfError>`,
+> and `main` is `fn main() -> ExitCode { pf_sdk::run(M::default()) }`. A module crate is a lib
+> plus a bin. Every host-to-module request also carries `X-PF-Control` (L3).
+
 1. Reads the environment the host set: `PF_SOCKET`, `PF_HOST_SOCKET`, `PF_MODULE_TOKEN`,
    `PF_MODULE_DATA`, `PF_MODULE_KEY`, `PF_LOG`, plus the host mount variables (section 11).
 2. Opens `$PF_MODULE_DATA/module.db` (section 5), runs SDK migrations then the module's own.
@@ -204,6 +215,9 @@ Authenticated with `X-PF-Module-Token` (random per start). Versioned as `host_ap
 | `GET /v1/cap/<capability>/<provider>/...`, `GET /v1/cap/demand` | Capability calls and demand (section 18) |
 
 `EventBus::publish_if_changed` batches publishes (one request per 100 ms at most).
+
+> **As built** (L5, L6): `POST /v1/publish` takes one event or an array. `GET /v1/widgets`
+> returns the widgets of every running module (used by the dashboard).
 
 ### 3.5 Static manifest and pack format
 
@@ -275,6 +289,10 @@ warning banner while it is set.
 
 Build the module binaries for `x86_64-unknown-linux-musl` (static), so a pack runs in the
 base image regardless of its libc. Add `aarch64` later by adding a target entry.
+
+> **As built** (L4): catalog target keys are `<arch>-<os>` (`x86_64-linux`), and pack files
+> are `pf-mod-<id>-<version>-<arch>-<os>.tar.gz`. On non-Unix development machines modules
+> serve on loopback TCP with the address written at the socket path (L3).
 
 ### 3.6 Declarative types (to build)
 

@@ -1,0 +1,6 @@
+# One line ending everywhere, so Windows and Linux agents do not churn files.
+* text=auto eol=lf
+*.png binary
+*.jpg binary
+*.woff2 binary
+*.tar.gz binary
