@@ -212,3 +212,11 @@ it changes. Add new entries at the end; never renumber. If a decision is reverse
 - **Download clients are invisible (D21).** No Downloads entry in the sidebar by default; the
   details and analytics live in each media module's Activity view, the client connections in its
   Settings, `downloads` is a hub pack, and the raw views are optional view packs.
+
+## L23. Branding is postponed; the name is Aardvaarkaar
+
+- **Decided by the owner (2026-11-29).** The product name is Aardvaarkaar. A dedicated branding
+  agent designs the logo and identity and applies the name in one pass, **after the owner says
+  the first module is complete**. The brief is `docs/platform/10-BRANDING-AGENT.md`.
+- **Until then, nobody writes the name.** All other work keeps "the platform" and the code
+  prefix `pf`, so the later rename stays small (brand constants, assets, copy).

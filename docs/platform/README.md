@@ -65,25 +65,26 @@ If a task seems to require breaking one of these, stop and report instead of wor
 
 ## 3. Files in this directory
 
-| File                                                             | Contents                                                                                                                         |
-| ---------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
-| `00-START-HERE.md`                                               | Handoff to the implementing agent: what is proven, the execution path, the first session, the kickoff prompt.                    |
-| `09-LESSONS.md`                                                  | What the prior app taught and where the plan applies it.                                                                         |
-| `README.md`                                                      | This file: scope, decisions, rules for the executor, owner inputs, roadmap.                                                      |
-| `01-ARCHITECTURE.md`                                             | Workspace layout, module contract, kernel services, data model, HTTP conventions, security, testing, CI.                         |
-| `02-FRONTEND.md`                                                 | Front-end stack, folder layout, data layer, navigation model, design tokens, motion, components, budgets.                        |
-| `03-MODULES.md`                                                  | One specification per module: data sources, tables, endpoints, topics, pages, widgets, tests.                                    |
-| `05-CONVERT.md`                                                  | The flow-based file processing module: safety contract, engine, the reference product parity inventory.                          |
-| `reference-private/07-REFERENCE-PARITY.md`, `reference-private/` | The verified the reference product inventory (264 elements, whole platform) and its mapping to the platform packs.               |
-| `08-NATIVE-MEDIA-STACK.md`                                       | Rewriting the arr feature sets as native Rust modules: ports, packs, shadow and canary stages, migration, handover, build order. |
-| `06-IMPROVEMENTS.md`                                             | Ranked ideas beyond the committed scope.                                                                                         |
-| `reference/errors_proto/`                                        | Compiled and tested error-code macros: one code per failure site, function captured, code chains.                                |
-| `04-TASKS.md`                                                    | The ordered task list with acceptance criteria. This is what gets executed.                                                      |
-| `reference/host_proto/`                                          | A compiled and tested prototype of install on enable: child process, Unix socket proxy, uninstall, checksum.                     |
-| `reference/sdk_proto/`                                           | Compiled and tested in-process pieces for the SDK (trait core, migrations, SQLite pools, event bus, SSE).                        |
-| `../design/motion-plan.md`, `*.md`                               | Background on the existing motion system. Read sections A2 to A4 of `motion-plan.md` once.                                       |
-| `../design/motion-mock.html`                                     | The existing motion reference. The new shell must move at least this well.                                                       |
-| `../architecture/BOUNDARIES.md`                                  | The layering rules the new workspace enforces with the compiler.                                                                 |
+| File                                                             | Contents                                                                                                                               |
+| ---------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
+| `00-START-HERE.md`                                               | Handoff to the implementing agent: what is proven, the execution path, the first session, the kickoff prompt.                          |
+| `09-LESSONS.md`                                                  | What the prior app taught and where the plan applies it.                                                                               |
+| `10-BRANDING-AGENT.md`                                           | The brief for the branding agent (name Aardvaarkaar, logo, identity). Not started: it waits for the owner's go after the first module. |
+| `README.md`                                                      | This file: scope, decisions, rules for the executor, owner inputs, roadmap.                                                            |
+| `01-ARCHITECTURE.md`                                             | Workspace layout, module contract, kernel services, data model, HTTP conventions, security, testing, CI.                               |
+| `02-FRONTEND.md`                                                 | Front-end stack, folder layout, data layer, navigation model, design tokens, motion, components, budgets.                              |
+| `03-MODULES.md`                                                  | One specification per module: data sources, tables, endpoints, topics, pages, widgets, tests.                                          |
+| `05-CONVERT.md`                                                  | The flow-based file processing module: safety contract, engine, the reference product parity inventory.                                |
+| `reference-private/07-REFERENCE-PARITY.md`, `reference-private/` | The verified the reference product inventory (264 elements, whole platform) and its mapping to the platform packs.                     |
+| `08-NATIVE-MEDIA-STACK.md`                                       | Rewriting the arr feature sets as native Rust modules: ports, packs, shadow and canary stages, migration, handover, build order.       |
+| `06-IMPROVEMENTS.md`                                             | Ranked ideas beyond the committed scope.                                                                                               |
+| `reference/errors_proto/`                                        | Compiled and tested error-code macros: one code per failure site, function captured, code chains.                                      |
+| `04-TASKS.md`                                                    | The ordered task list with acceptance criteria. This is what gets executed.                                                            |
+| `reference/host_proto/`                                          | A compiled and tested prototype of install on enable: child process, Unix socket proxy, uninstall, checksum.                           |
+| `reference/sdk_proto/`                                           | Compiled and tested in-process pieces for the SDK (trait core, migrations, SQLite pools, event bus, SSE).                              |
+| `../design/motion-plan.md`, `*.md`                               | Background on the existing motion system. Read sections A2 to A4 of `motion-plan.md` once.                                             |
+| `../design/motion-mock.html`                                     | The existing motion reference. The new shell must move at least this well.                                                             |
+| `../architecture/BOUNDARIES.md`                                  | The layering rules the new workspace enforces with the compiler.                                                                       |
 
 Both prototypes were built and their tests passed with Rust 1.97, axum 0.8, hyper 1, sqlx 0.8
 and ts-rs 10. Start the host from `host_proto` and the SDK from `sdk_proto`. Do not rewrite
