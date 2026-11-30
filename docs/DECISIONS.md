@@ -184,16 +184,21 @@ it changes. Add new entries at the end; never renumber. If a decision is reverse
 - `ModuleInfo` has no memory or uptime yet (P1.8 wants them).
 - The SSE stream does not signal an expired session; the shell sees an error and backs off.
 
-## L21. The project is free, now and later
+## L21. Free to use now; commercial options stay open
 
-- **Decided by the owner (2026-11-28).** The project will never be sold or charged for and is
-  available for free.
-- **Consequences for the build.** No licence keys, paid tiers, feature gating, payment code,
-  account linking or telemetry that exists to enforce a licence. Every feature is available to
-  every user. This was already true of the plan; it is now a stated rule.
-- **What it does not decide.** Free to use is not the same as a software licence. The licence
-  is still GPL-3.0-or-later (`LICENSE`). Whether to change it is a separate owner decision,
-  and it is the thing that governs reuse of other people's code (see L14).
+- **Decided by the owner (2026-11-30, replacing the earlier "free forever" wording).** The
+  project is shared for free to grow a user base. The owner may one day earn money from it, and
+  at minimum wants a donations link. Maximum flexibility is the goal.
+- **Consequences for the build today.** No licence keys, paid tiers, feature gating, payment
+  code, account linking or licence-enforcing telemetry in the open code. Every feature is
+  available to every user. A donations link may appear in the README and the About page, never
+  as a nag. None of this closes any door.
+- **What keeps the doors open** (see L24): one copyright holder, a licence structure chosen with
+  monetisation in mind, no copied third-party copyleft code (L14), a reserved name and logo
+  (`docs/platform/10-BRANDING-AGENT.md`), a licence field on every pack, and paid offerings, if
+  any ever exist, kept as separate services or separate packs.
+- **What it does not decide.** The software licence (L24) and any price or product. Both are
+  owner decisions to make later, with advice.
 
 ## L22. Owner requirements added after the first build session (2026-11-28)
 
@@ -220,3 +225,18 @@ it changes. Add new entries at the end; never renumber. If a decision is reverse
   the first module is complete**. The brief is `docs/platform/10-BRANDING-AGENT.md`.
 - **Until then, nobody writes the name.** All other work keeps "the platform" and the code
   prefix `pf`, so the later rename stays small (brand constants, assets, copy).
+
+## L24. Licence structure for flexibility (proposed, awaiting owner decision)
+
+- **Proposal.** Host and official modules under AGPL-3.0-or-later (or GPL-3.0-or-later if the
+  owner prefers). The module contract crates (`pf-core`, `pf-ipc`, `pf-sdk`, `pf-pack`) and the
+  web SDK under Apache-2.0, so anyone, including the owner, can write packs under any licence.
+  The owner keeps the copyright of everything and accepts outside contributions only under a
+  contributor agreement that lets the owner relicense. Name and logo reserved.
+- **Not changed yet.** `LICENSE` and the crate licence fields stay GPL-3.0-or-later until the
+  owner decides. Do not change them without the owner.
+- **Until decided, do not accept outside contributions** (no pull requests merged), so nothing
+  with unclear rights enters the code.
+- **Why this shape.** It keeps the code free and trusted by the self-hosting community, lets
+  the owner dual-license or sell separate things later, and stops a third party selling a
+  closed hosted copy.

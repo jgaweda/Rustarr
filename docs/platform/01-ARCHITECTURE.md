@@ -233,6 +233,7 @@ Authenticated with `X-PF-Module-Token` (random per start). Versioned as `host_ap
 	"depends_on": [],
 	"space_hints": ["media"],
 	"icon": "play",
+	"license": "GPL-3.0-or-later", // SPDX id of the pack, shown on the Modules page
 	"permissions": ["network"],
 	"provides_tools": []
 }
