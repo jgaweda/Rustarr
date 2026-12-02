@@ -66,6 +66,11 @@ defects, now fixed.
   module used the host accessor as an object.
 - Not covered: setup and login screens in the browser, live event updates beyond first render,
   static (musl) module builds, signed catalogs.
+- Defect found 2026-12-02: a module cannot start when the data directory path is long. The Unix
+  socket path `<data>/modules/<id>/module.sock` must fit in SUN_LEN (108 bytes); error
+  IPC-FS-001 "path must be shorter than SUN_LEN", surfaced as HOST-MOD-015. Fix: bind the
+  socket under a short runtime directory (for example `/run/pf/<hash>/<id>.sock` or a short
+  symlink) and keep the long path for data; add a test with a 150-character data directory.
 - Still open: real Jost font files (the placeholder is rejected by browsers); `/_hb/` control
   routes should be renamed `/_pf/`; replace `$lib` with `#lib` subpath imports (SvelteKit 3
   deprecates the alias option); no CI yet (P0.15).
