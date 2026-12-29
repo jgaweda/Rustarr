@@ -1,0 +1,41 @@
+<?xml version="1.0"?>
+<Container version="2">
+  <Name>Rustarr</Name>
+  <Repository>rustarr:dev</Repository>
+  <Registry/>
+  <Network>dockernetwork</Network>
+  <MyIP/>
+  <MyMAC/>
+  <Shell>sh</Shell>
+  <Privileged>false</Privileged>
+  <Support/>
+  <Project/>
+  <ReadMe/>
+  <Overview>Rustarr: modular, Rust-based front door to a home server. Locally built image.&#13;
+&#13;
+**Setup:** On first launch, visit the WebUI to create your admin account.</Overview>
+  <Category>MediaApp:Video</Category>
+  <WebUI>http://[IP]:[PORT:8484]</WebUI>
+  <TemplateURL/>
+  <Icon/>
+  <ExtraParams>--shm-size=256m --runtime=nvidia</ExtraParams>
+  <PostArgs/>
+  <CPUset/>
+  <DonateText/>
+  <DonateLink/>
+  <Requires/>
+  <Config Name="WebUI Port" Target="8484" Default="8484" Mode="tcp" Description="Web UI port" Type="Port" Display="always" Required="true" Mask="false">8484</Config>
+  <Config Name="Config" Target="/config" Default="/mnt/user/appdata/rustarr" Mode="rw" Description="Configuration and app data" Type="Path" Display="always" Required="true" Mask="false">/mnt/user/appdata/rustarr</Config>
+  <Config Name="MediaData" Target="/media/" Default="" Mode="rw" Description="Media library" Type="Path" Display="always" Required="false" Mask="false">/mnt/user/mediadata/</Config>
+  <Config Name="Secret Key" Target="PF_SECRET_KEY" Default="" Mode="" Description="Optional: base64 of 32 bytes. Empty: generated in /config/secret.key" Type="Variable" Display="always" Required="false" Mask="true"/>
+  <Config Name="Timezone" Target="TZ" Default="UTC" Mode="" Description="Timezone (e.g. America/New_York)" Type="Variable" Display="always" Required="false" Mask="false">America/Denver</Config>
+  <Config Name="Enable Traefik" Target="traefik.enable" Default="" Mode="" Description="" Type="Label" Display="always" Required="false" Mask="false">true</Config>
+  <Config Name="HTTPS" Target="traefik.http.routers.rustarr.entryPoints" Default="" Mode="" Description="" Type="Label" Display="always" Required="false" Mask="false">https</Config>
+  <Config Name="MASTER" Target="/mnt/media/MASTER" Default="" Mode="ro" Description="" Type="Path" Display="always" Required="false" Mask="false">/mnt/disks/Super_Game_HDD/</Config>
+  <Config Name="NVIDIA_VISIBLE_DEVICES" Target="NVIDIA_VISIBLE_DEVICES" Default="" Mode="" Description="" Type="Variable" Display="always" Required="false" Mask="false">all</Config>
+  <Config Name="NVIDIA_DRIVER_CAPABILITIES" Target="NVIDIA_DRIVER_CAPABILITIES" Default="" Mode="" Description="" Type="Variable" Display="always" Required="false" Mask="false">compute,video,utility</Config>
+  <Config Name="Games" Target="/games" Default="" Mode="rw" Description="" Type="Path" Display="always" Required="false" Mask="false">/mnt/user/games/</Config>
+  <Config Name="Plex Config" Target="/plex/" Default="" Mode="rw" Description="" Type="Path" Display="always" Required="false" Mask="false">/mnt/user/appdata/plex/</Config>
+  <Config Name="PUID" Target="PUID" Default="99" Mode="" Description="User ID for file ownership" Type="Variable" Display="advanced" Required="false" Mask="false">99</Config>
+  <Config Name="PGID" Target="PGID" Default="100" Mode="" Description="Group ID for file ownership" Type="Variable" Display="advanced" Required="false" Mask="false">100</Config>
+</Container>

@@ -1,0 +1,9 @@
+target/
+**/node_modules/
+.dev-data/
+web/shell/build/
+web/shell/.svelte-kit/
+modules/*/web/dist/
+.git/
+*.key
+.env
